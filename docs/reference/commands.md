@@ -120,6 +120,7 @@ Every command of the palette (Ctrl+E, or Ctrl+P and `>`), with its key or what i
 | Duplicate line/selection | Alt+D |
 | Edit: put the selection through a command… |  |
 | Expand selection | Alt+Shift+→ |
+| Extend mode: clicks and taps extend the selection | Alt+Shift+E |
 | File: allow editing this file | read-only off |
 | File: clone from a link… | GitHub, GitLab, any git server |
 | File: compare two folders… | the files that differ, then each one's changes |

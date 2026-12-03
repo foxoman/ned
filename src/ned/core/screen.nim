@@ -3,7 +3,8 @@
 # ════════════════════════════════════════════════════════════════════════════
 
 const
-  MouseOffSeq = "\e[?1006l\e[?1003l\e[?1002l\e[?1000l"
+  # (the mouse off — and Shift+click the terminal's own again: XTSHIFTESCAPE 0)
+  MouseOffSeq = "\e[?1006l\e[?1003l\e[?1002l\e[?1000l\e[>0s"
 
 var titleReset = false          # (raw mode left: the terminal's title is set again when it comes back)
 
@@ -40,9 +41,11 @@ proc getTermSize(): (int, int) =
 
 proc mouseSeq(): string =
   ## the escape sequence for the mouse: clicks and drags with SGR coordinates (and all movement while hover effects are
-  ## on), or the sequence that turns the mouse reporting off when ui.mouse is off
+  ## on) and Shift+click asked for (XTSHIFTESCAPE, `CSI > 1 s`: xterm and Ghostty then send it to ned rather than
+  ## selecting themselves; other terminals ignore it), or the sequence that turns the mouse reporting off when
+  ## ui.mouse is off
   if not cfgMouse: return MouseOffSeq
-  "\e[?1000h\e[?1002h" & (if cfgHoverFx: "\e[?1003h" else: "\e[?1003l") & "\e[?1006h"
+  "\e[?1000h\e[?1002h" & (if cfgHoverFx: "\e[?1003h" else: "\e[?1003l") & "\e[?1006h\e[>1s"
 
 proc cursorStyleSeq(): string =
   ## the escape sequence for the cursor's shape (ui.cursorStyle): block, underline, else a bar

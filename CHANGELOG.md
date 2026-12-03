@@ -1,6 +1,29 @@
 # ned changelog
 
-The newest release is described in the [README](README.md#whats-new-in-657). Older releases:
+The newest release is described in the [README](README.md#whats-new-in-658). Older releases:
+
+## What's new in 6.57
+
+**ned in Chinese.** Simplified Chinese (`zh_CN`) is built in, with every text ned shows, translated by lyongji
+([#12](https://github.com/foxoman/ned/pull/12)) — the twelfth language besides English. ned takes it when your
+system speaks it (`LANG=zh_CN.UTF-8`), or choose it in *Palette › Language…*.
+
+**A language server installed while you work starts by itself.** When a file's language has no server installed,
+ned says which one gives completion, errors and rename, and how to get it: the Install button runs the command in
+the terminal, the Open button opens the page that says how. Once the server is on PATH — from that button or by
+hand — it starts for the open files, with no restart and no *Plugins: reload*. The languages ned's plugins add do
+this too (Dart, Zig, Kotlin, Haskell, Elixir, Swift … 28 of them), and a plugin of yours can, with
+`languageServerMissing` ([Plugins](docs/plugins/README.md#language-servers)).
+
+**Dart with Flutter's dart.** The dart plugin finds the `dart` in Flutter's SDK (`FLUTTER_ROOT`, `~/flutter`,
+`~/development/flutter`) when Flutter's `bin` folder is not on PATH, for the language server, the formatter, F5 and
+Build.
+
+**Fixed.** A click or a drag on the minimap moved the cursor to the start of the line in the middle of the screen.
+It scrolls the view now and leaves the cursor where it was, as the wheel and the scroll bar do; the next key that
+moves the cursor brings it back into view ([#13](https://github.com/foxoman/ned/issues/13), from lou15b). A click in
+the terminal's gutter, beside a command that goes on to a second row, gave an internal error; it puts the shell's
+cursor at that row's start now.
 
 ## What's new in 6.56.1
 

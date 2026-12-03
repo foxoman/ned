@@ -141,6 +141,50 @@ proc resizeBy(horizontal: bool, d: int) =
     else: info("Nothing to resize here — open the bottom panel or split the editor down")
   needRender = true
 
+proc boxDragTo(x, y: int, scroll: bool) =
+  ## Alt+drag: one cursor per line from where the drag began to the line under the pointer, all selecting the same
+  ## columns; with `scroll`, a row of scrolling when the pointer is above or below the editor
+  let (ex, ey, ew, eh) = editorRect
+  let (ok, p) = editorPosAt(clamp(x, ex, ex + ew - 1), clamp(y, ey, ey + eh - 1))
+  let b = buf()
+  if ok and boxAnchor.line <= b.lines.high:
+    b.cursors.setLen(0)
+    let step = if p.line >= boxAnchor.line: 1 else: -1
+    var l = boxAnchor.line
+    while true:
+      let n = b.lines[l].len
+      b.cursors.add Cursor(anchor: Pos(line: l, col: min(boxAnchor.col, n)), head: Pos(line: l, col: min(p.col, n)), goalX: -1)
+      if l == p.line: break
+      l += step
+    b.prim = b.cursors.high
+    if scroll:
+      if y < ey: b.scrollBy(-1)
+      elif y >= ey + eh: b.scrollBy(1)
+    b.lastHead = b.primary.head
+    b.lastChange = b.changeId
+    needRender = true
+
+proc editorDragTo(x, y: int, scroll: bool) =
+  ## a drag that selects in the editor: the selection's end at the place under the pointer (kept inside the text), by
+  ## the unit it began with — characters, words after a double click, lines after a triple click or on the line
+  ## numbers; with `scroll`, a row of scrolling when the pointer is above or below the editor
+  let (ex, ey, ew, eh) = editorRect
+  let (ok, p) = editorPosAt(clamp(x, ex, ex + ew - 1), clamp(y, ey, ey + eh - 1))
+  if not ok: return
+  let b = buf()
+  b.selectByUnit(p)
+  if scroll:
+    if y < ey: b.scrollBy(-1)
+    elif y >= ey + eh: b.scrollBy(1)
+
+proc dragTick() =
+  ## the main loop's step while a selection is dragged and held at an edge: the editor (or the Alt+drag box) or the
+  ## terminal scrolls on, also while the pointer holds still
+  if not edgeWanted(): return
+  if termSelecting: termEdgeTick()
+  elif boxAnchor.line >= 0: edgeTick(boxDragTo)
+  else: edgeTick(editorDragTo)
+
 proc handleMouse(k: Key) =
   ## every mouse event: motion (hover and tooltips), the wheel (scrolls the other pane, the tabs, menus, pickers,
   ## completion, hover, docks or the editor; sideways with Shift or a tilt wheel), releases (ends drags and drops, touch
@@ -162,6 +206,7 @@ proc handleMouse(k: Key) =
   mouseX = x
   mouseY = y
   mouseCtrl = mCtrl in k.mods
+  mouseShift = mShift in k.mods
   mouseMovedAt = getMonoTime()
   if splitOn and not k.drag and not menuOpen() and not dialogOpen() and pickKind == pickNone and not helpOpen:
     let pi = paneAt(x, y)
@@ -216,6 +261,8 @@ proc handleMouse(k: Key) =
     else: scrollAt(x, y, d)
     return
   if not k.press:
+    if mouseDragging and pressLeft: mouseSelDone()        # (the selection to PRIMARY; vim: visual mode)
+    if termSelecting: termSelDone()
     mouseDragging = false
     termSelecting = false
     boxAnchor = Pos(line: -1)
@@ -232,6 +279,9 @@ proc handleMouse(k: Key) =
     if dragTarget != dtNone:
       let t = dragTarget
       dragTarget = dtNone
+      if t == dtField and fieldDragText != nil and fieldDragCur != nil:
+        let st = fieldSelText(fieldDragText[], fieldDragCur[])     # (a field's selection to PRIMARY too)
+        if st.len > 0 and not fieldDragSecret: primarySet(st)
       rememberSizes(t)
       needRender = true
       if not (t == dtTab and not pressMoved): return     # a tab held still: its menu (below)
@@ -245,7 +295,9 @@ proc handleMouse(k: Key) =
     if pressLeft and not pressMoved and cfgLongPress and msSince(pressAt) >= 550 and x == pressX and
        y == pressY and not menuOpen() and not dialogOpen():
       pressLeft = false
+      ctxLong = true               # (editor.rightClick "extend": a press and hold still opens the menu)
       handleMouse(Key(kind: kMouse, mb: 2, press: true, mx: x, my: y))
+      ctxLong = false
       return
     pressLeft = false
     return
@@ -257,33 +309,9 @@ proc handleMouse(k: Key) =
       dragTo(x, y)
       return
     if boxAnchor.line >= 0:
-      # Alt+drag: one cursor per line, all selecting the same columns
-      let (ex, ey, ew, eh) = editorRect
-      let (ok, p) = editorPosAt(clamp(x, ex, ex + ew - 1), clamp(y, ey, ey + eh - 1))
-      let b = buf()
-      if ok and boxAnchor.line <= b.lines.high:
-        b.cursors.setLen(0)
-        let step = if p.line >= boxAnchor.line: 1 else: -1
-        var l = boxAnchor.line
-        while true:
-          let n = b.lines[l].len
-          b.cursors.add Cursor(anchor: Pos(line: l, col: min(boxAnchor.col, n)), head: Pos(line: l, col: min(p.col, n)), goalX: -1)
-          if l == p.line: break
-          l += step
-        b.prim = b.cursors.high
-        if y < ey: b.scrollBy(-1)
-        elif y >= ey + eh: b.scrollBy(1)
-        needRender = true
+      boxDragTo(x, y, true)                     # Alt+drag: one cursor per line, all selecting the same columns
       return
-    if mouseDragging:
-      let (ex, ey, ew, eh) = editorRect
-      let (ok, p) = editorPosAt(clamp(x, ex, ex + ew - 1), clamp(y, ey, ey + eh - 1))
-      if ok:
-        let b = buf()
-        b.cursors[b.prim].head = p
-        b.normalize()
-        if y < ey: b.scrollBy(-1)
-        elif y >= ey + eh: b.scrollBy(1)
+    if mouseDragging: editorDragTo(x, y, true)
     elif termSelecting: termDragTo(x, y)
     return
   # ── right click: context menus ──
@@ -316,16 +344,32 @@ proc handleMouse(k: Key) =
       return
     if modal: return     # (over a dialog: nothing under it)
     let (ex, ey, ew, eh) = editorRect
+    # (editor.rightClick "extend": the selection goes on to here, as in xterm and Vim — the menu with Ctrl+right
+    # click or a press and hold)
+    let extendHere = cfgRightExtends and not ctxLong and mCtrl notin k.mods and bufs.len > 0 and
+                     not buf().isWelcome() and buf().hex == nil and x >= ex and x < ex + ew and y >= ey and y < ey + eh
     if x >= ex and x < ex + gutterW and y >= ey and y < ey + eh and not buf().isWelcome() and buf().hex == nil:
       # the gutter: the line's breakpoint, bookmark, fold, git change
       let (ok, p) = editorPosAt(ex + gutterW, y)
       if ok:
         focus = fEditor
+        let b = buf()
+        if extendHere:
+          b.mouseExtendTo(p, suLine)
+          return
+        ctxPrev = (true, b.primary.anchor, b.primary.head)
+        ctxClick = p
         openMenu(gutterMenu(p.line), x, y + 1)
       return
     if x >= ex and x < ex + ew and y >= ey and y < ey + eh and not buf().isWelcome():
       let b = buf()
       let (ok, p) = editorPosAt(x, y)
+      if ok and extendHere:
+        focus = fEditor
+        b.mouseExtendTo(p)
+        return
+      ctxPrev = (true, b.primary.anchor, b.primary.head)
+      ctxClick = if ok: p else: Pos(line: -1)
       if ok and not b.primary.hasSel: b.setSingle(p)
       focus = fEditor
       openMenu(editorMenu(), x, y + 1)
@@ -336,6 +380,15 @@ proc handleMouse(k: Key) =
         if i < bufs.len: closeBuffer(i)
         tabRanges.setLen(0)       # the tabs moved: the next click waits for the redrawn bar
         return
+    # (in the text or the terminal: what was last selected with the mouse — PRIMARY — pasted there)
+    if menuOpen() or dialogOpen() or formOpen() or pickKind != pickNone: return
+    if panelTopY >= 0 and y > panelTopY and panelKind == pkTerminal and x >= lay.edX and x < lay.edX + lay.edW:
+      termMiddlePaste()
+      return
+    let (ex, ey, ew, eh) = editorRect
+    if bufs.len > 0 and x >= ex + gutterW and x < ex + ew and y >= ey and y < ey + eh and not buf().isWelcome() and
+       buf().hex == nil:
+      middlePaste(x, y)
     return
   if k.mb != 0: return
   pressAt = getMonoTime()
@@ -439,7 +492,7 @@ proc handleMouse(k: Key) =
   # terminal area
   if panelTopY >= 0 and y > panelTopY and panelKind == pkTerminal and x >= lay.edX and x < lay.edX + lay.edW:
     focus = fPanel
-    termClick(x, y)
+    termClick(x, y, k.mods)
     return
   if panelTopY >= 0 and y >= panelTopY and x >= lay.edX and x < lay.edX + lay.edW:
     focus = fPanel
@@ -452,12 +505,16 @@ proc handleMouse(k: Key) =
     return
   let (ok, p) = editorPosAt(x, y)
   if not ok: return
-  if gutterClick(x, p): return
+  # (Shift+click — or a click in extend mode, the emacs mark set — goes on with the selection)
+  let extend = mShift in k.mods or extendActive()
+  if gutterClick(x, p, extend): return
   if treeOpen and scrW < 70: treeOpen = false
   focus = fEditor
   closeComp()
   let b = buf()
-  if msSince(lastClickTime) < 450 and abs(x - lastClickX) <= 1 and y == lastClickY: inc clickCount
+  # (a double and a triple click: the word and the line; a fourth is a click again, not a drag of the selection)
+  if msSince(lastClickTime) < 450 and abs(x - lastClickX) <= 1 and y == lastClickY and not extend and clickCount < 3:
+    inc clickCount
   else: clickCount = 1
   lastClickTime = getMonoTime()
   lastClickX = x
@@ -475,19 +532,13 @@ proc handleMouse(k: Key) =
     return
   vimMouseClick()
   case clickCount
-  of 2:
-    let (a, e) = b.wordRangeAt(p)
-    b.setSingle(e, a)
-  of 3:
-    let e = if p.line < b.lines.high: Pos(line: p.line + 1, col: 0) else: Pos(line: p.line, col: b.lines[p.line].len)
-    b.setSingle(e, Pos(line: p.line, col: 0))
+  of 2: b.selStart(p, suWord)                   # the word (a drag goes on by words)
+  of 3: b.selStart(p, suLine)                   # the line (a drag goes on by lines)
   else:
-    if mShift in k.mods:
-      b.cursors = @[Cursor(anchor: b.primary.anchor, head: p, goalX: -1)]
-      b.prim = 0
+    if extend: b.mouseExtendTo(p)               # by the unit the selection began with
     elif cfgDragDrop and b.cursors.len == 1 and b.primary.hasSel and
          inSel(p, b.primary.range[0], b.primary.range[1]):
       dndArmText(b, p)                          # (a drag moves the selection; a click puts the cursor here)
       return
-    else: b.setSingle(p)
-    mouseDragging = true
+    else: b.selStart(p, suChar)
+  mouseDragging = true

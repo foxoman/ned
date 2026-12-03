@@ -86,6 +86,10 @@ proc gutterMenu(l: int): seq[MenuItem] =
     if l <= bb.lines.high:
       let e = if l < bb.lines.high: Pos(line: l + 1, col: 0) else: Pos(line: l, col: bb.lines[l].len)
       bb.setSingle(e, Pos(line: l, col: 0)))
+  # (the lines from the selection's start — or the cursor's line — to this one: Shift+click on the line numbers
+  # without Shift, for terminals that keep it and for touch)
+  if ctxPrev.ok and ctxPrev.head.line != l:
+    result.add mi("Select lines to here", "", proc() = mouseSelectTo(Pos(line: l, col: 0), lines = true))
 
 # ── the status bar ──
 

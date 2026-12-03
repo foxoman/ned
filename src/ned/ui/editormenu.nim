@@ -67,7 +67,13 @@ proc editorMenu(): seq[MenuItem] =
              mc("Peek references"),
              mc("Call hierarchy (callers and calls)", "Call hierarchy"), mc("Show hover info", "Show info"),
              mc("Rename symbol"), mc("Quick fix / code actions…", "Quick fix…"), msep(),
-             mc("Cut", disabled = not hasSel), mc("Copy"), mc("Paste"), msep(),
+             mc("Cut", disabled = not hasSel), mc("Copy"), mc("Paste")]
+  # (Shift+click without Shift — for terminals that keep it to themselves, and for touch — and extend mode)
+  let here = ctxClick
+  if here.line >= 0 and ctxPrev.ok and here != ctxPrev.head:
+    result.add mi("Select to here", "", proc() = mouseSelectTo(here))
+  result.add mc("Extend mode: clicks and taps extend the selection", "Extend mode")
+  result.add @[msep(),
              mc("Toggle comment"), mc("Format document")]
   if hasSel: result.add mc("Format selection (ned's own for Nim and C, or the language server)", "Format selection")
   result.add mc("Surround with…")

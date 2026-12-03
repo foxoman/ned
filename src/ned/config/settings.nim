@@ -102,10 +102,10 @@ proc initSettingDefs() =
        "auto = on narrow screens (phones). View › Appearance › Touch bar, or the palette, turns it on and off",
        @["off", "on", "auto"])
   defS("Appearance", "ui.touchBarKeys", %["esc", "tab", "unindent", "left", "down", "up", "right", "undo", "redo", "save",
-                                          "find", "palette"],
+                                          "find", "palette", "extend"],
        "The touch bar's keys, in order: esc tab indent unindent enter left right up down home end pgup pgdn undo redo save find " &
-       "palette copy cut paste, a key like \"ctrl+p\" or \"alt+r\", or \"Label=command\" for any palette command " &
-       "(e.g. \"Run=Run file\")")
+       "palette copy cut paste extend (taps extend the selection), a key like \"ctrl+p\" or \"alt+r\", or " &
+       "\"Label=command\" for any palette command (e.g. \"Run=Run file\")")
   defS("Appearance", "ui.lowMemory", %300,
        "Megabytes the system has left to give below which ned keeps light: its caches emptied, checks one at a time " &
        "and on save only, nothing read ahead — on a phone, Android closes Termux when memory runs out. Back to " &
@@ -193,6 +193,12 @@ proc initSettingDefs() =
        "C-x C-s, C-k / C-y, C-SPC mark, M-x …) · helix (select then act: w x d c y p, space mode, g goto)",
        @["default", "vim", "emacs", "helix"])
   defS("Editor", "editor.softWrap", %true, "Wrap long lines at the window edge (Alt+W)")
+  defS("Editor", "editor.rightClick", %"menu", "A right click in the text: menu = its context menu · extend = the " &
+       "selection goes on to where you click (as in xterm and Vim), the menu then with Ctrl+right click or press " &
+       "and hold", @["menu", "extend"])
+  defS("Editor", "editor.primarySelection", %true, "Text you select with the mouse is copied for a middle click: a " &
+       "middle click in the editor or the terminal pastes it there. On a Linux desktop it is the system's PRIMARY " &
+       "selection, shared with other programs (with wl-copy, xclip or xsel); the clipboard is not touched")
   defS("Editor", "editor.pickerPreview", %true, "Open file, Go to symbol and the buffer list show the selected " &
        "file, symbol or buffer beside the list (on a screen 110 columns wide or more)")
   defS("Editor", "editor.nextEdit", %true, "Next-edit suggestions: after you change a name (width → size), the next " &
@@ -1141,6 +1147,8 @@ proc applySettings() =
   cfgToasts = sBool("ui.toasts")
   cfgFormButtons = sBool("ui.formButtons")
   cfgDragDrop = sBool("ui.dragAndDrop")
+  cfgRightExtends = sStr("editor.rightClick") == "extend"
+  cfgPrimary = sBool("editor.primarySelection")
   cfgMessages = sStr("ui.messages")
   cfgRenamePreview = sBool("editor.renamePreview")
   cfgPersistentUndo = sBool("editor.persistentUndo")

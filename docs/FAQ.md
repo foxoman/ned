@@ -25,7 +25,7 @@ its language that are open. See [Installing](../README.md#installing).
 **How do I install it on Termux?** Build it on the device: `curl -fsSL
 https://raw.githubusercontent.com/foxoman/ned/main/install.sh | sh` does it with nimble, or by hand `pkg install nim
 git`, then `nim c -d:release --opt:speed -d:strip -o:$PREFIX/bin/ned src/ned.nim` (or `nimble termux` in the project
-folder). A ready-made package, if you have one — `pkg install ./ned_6.57.0_aarch64.deb` — brings ned, nedls and
+folder). A ready-made package, if you have one — `pkg install ./ned_6.58.0_aarch64.deb` — brings ned, nedls and
 nedfmt, and the example plugins in `$PREFIX/share/ned/plugins`.
 
 **And on Linux, macOS, Windows?** Linux and macOS build from the source with one `nim c` (or `nimble install`).
@@ -62,6 +62,13 @@ moment. Or select in ned and Ctrl+C: ned copies to the system clipboard (OSC 52,
 line too long for it is shown on two rows (↪): the copy has a line break there, and the ↪ and the line numbers.
 Copy in ned instead: a triple tap selects the line, then **⧉ Copy** in the status bar (or Edit › Copy, Ctrl+C) puts
 it on the clipboard whole.
+
+**Shift+click does nothing (or selects in the terminal, not in ned).** Most terminals keep Shift+click for their
+own selection while a program uses the mouse, so it never reaches ned; xterm and Ghostty give it when ned asks. In
+the others: Alt+Shift+E (extend mode — a click or a tap then extends the selection), or *Select to here* in the
+right-click menu; a drag after a double or triple click goes by words or lines without Shift. Some terminals can be
+told to leave Shift alone (WezTerm, kitty, PuTTY): [Shift+click and your
+terminal](guide/editing.md#shiftclick-and-your-terminal).
 
 **Swiping no longer scrolls in Termux after ned.** While ned runs it has the mouse, so a swipe goes to ned; it
 gives the mouse back when it quits, and since 6.45 when it stops with a crash too (the shell then says ned stopped).

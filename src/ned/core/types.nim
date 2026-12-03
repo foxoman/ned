@@ -83,6 +83,7 @@ type
     aBold, aDim, aItalic, aUnder, aRev, aStrike,
     aCurl,                     # (with aUnder) a curly underline, where the terminal draws one (ui.undercurl)
     aUcErr, aUcWarn, aUcInfo   # (with aUnder) the underline in the error, warning or info colour (the text keeps its own)
+  SelUnit = enum suChar, suWord, suLine    # what a selection made with the mouse goes by (a click, double, triple)
   DragTarget = enum dtNone, dtSplit, dtLeftDock, dtRightDock, dtPanel, dtScroll, dtMinimap, dtTab,
     dtField,        # a press in a one-line field: the drag selects in it
     dtTabOut,       # a tab dragged off the tab bar: dropped on a pane (moved there) or an edge (split)

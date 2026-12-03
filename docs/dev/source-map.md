@@ -36,10 +36,10 @@ The AI assistant: providers, chat, the agent and its tools, MCP, inline suggesti
 | [`ai/copilot.nim`](../../src/ned/ai/copilot.nim) | include 169 | GitHub Copilot (6.52, ai.copilot): its language server (@github/copilot-language-server, Node 20.8 or newer) writes the grey suggestions as you type — Tab takes them, … |
 | [`ai/acp.nim`](../../src/ned/ai/acp.nim) | include 170 | ACP, the Agent Client Protocol: an agent that is a program of its own — Claude Agent, Codex, Gemini CLI … — works in the AI dock in place of ned's own assistant … |
 | [`ai/chatview.nim`](../../src/ned/ai/chatview.nim) | include 172 | the AI chat drawn: its Markdown, code blocks with Insert and Apply, tool calls in short, scrolling |
-| [`ai/review.nim`](../../src/ned/ai/review.nim) | include 268 | the assistant's changes of one run, file by file, as side-by-side diffs (r undoes one change) |
-| [`ai/comments.nim`](../../src/ned/ai/comments.nim) | include 295 | code from comments (as in Zed and Aider): a comment says what to write, the assistant writes it — · Alt+Shift+C on a comment (nothing selected), or the ✦ after it: … |
-| [`ai/idelink.nim`](../../src/ned/ai/idelink.nim) | include 310 | Claude Code and Gemini CLI use ned as their IDE (6.53, ai.ideLink): one server on 127.0.0.1 that speaks both tools' IDE protocols — MCP over a WebSocket for Claude … |
-| [`ai/worktree.nim`](../../src/ned/ai/worktree.nim) | include 311 | An agent in a worktree of its own (6.53 |
+| [`ai/review.nim`](../../src/ned/ai/review.nim) | include 269 | the assistant's changes of one run, file by file, as side-by-side diffs (r undoes one change) |
+| [`ai/comments.nim`](../../src/ned/ai/comments.nim) | include 296 | code from comments (as in Zed and Aider): a comment says what to write, the assistant writes it — · Alt+Shift+C on a comment (nothing selected), or the ✦ after it: … |
+| [`ai/idelink.nim`](../../src/ned/ai/idelink.nim) | include 311 | Claude Code and Gemini CLI use ned as their IDE (6.53, ai.ideLink): one server on 127.0.0.1 that speaks both tools' IDE protocols — MCP over a WebSocket for Claude … |
+| [`ai/worktree.nim`](../../src/ned/ai/worktree.nim) | include 312 | An agent in a worktree of its own (6.53 |
 
 ## app
 
@@ -52,19 +52,19 @@ The program as a whole: start, the main loop, the command list, input, updates, 
 | [`app/crash.nim`](../../src/ned/app/crash.nim) | include 53 | (6.45) when ned itself fails — a fault the program cannot go on from (SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT: a bug, a stack too deep, memory gone bad) — the … |
 | [`app/commands.nim`](../../src/ned/app/commands.nim) | include 200 | What many commands do: quitting, the docks and the panel, tabs, sorting and joining lines, indent, restarting language servers |
 | [`app/input.nim`](../../src/ned/app/input.nim) | include 201 | Keys and clicks sent where they belong — the editor, the file tree, the panel — and positions past inlay hints |
-| [`app/keyboard.nim`](../../src/ned/app/keyboard.nim) | include 281 | Keys routed: ned's global keys, the terminal's, the editor's, your own bindings, key names, conflicts |
-| [`app/setupcheck.nim`](../../src/ned/app/setupcheck.nim) | include 282 | Setup check (Help ▸ Check setup, ned --check) and info for bug reports |
-| [`app/perfreport.nim`](../../src/ned/app/perfreport.nim) | include 283 | Help › Performance: how fast frames are made, how much each sends to the terminal and how long the terminal takes to draw it, what runs in the background, the memory … |
-| [`app/usercommands.nim`](../../src/ned/app/usercommands.nim) | include 300 | your own commands (the "commands" setting): shell commands in the palette, with placeholders |
-| [`app/lint.nim`](../../src/ned/app/lint.nim) | include 301 | ned --lint (and nedls --lint): the engine's own checks over files or folders, without the compiler — a misspelled name, a field that is not there, a wrong number of … |
-| [`app/commandlist.nim`](../../src/ned/app/commandlist.nim) | include 308 | the list of the command palette: every command with its name and the key (or the words) shown beside it, and the Markdown page of them that `ned --doc-commands` writes |
-| [`app/control.nim`](../../src/ned/app/control.nim) | include 309 | Remote control: a socket only you can reach (in ned's private folder, 0600), so that the ned that is running can be told what to do — · `ned FILE` typed in ned's own … |
-| [`app/update.nim`](../../src/ned/app/update.nim) | include 313 | ned --update: the newest release (GitHub's newest release, else its newest version tag), installed the way this ned was — built with nimble, a checkout built in … |
-| [`app/battery.nim`](../../src/ned/app/battery.nim) | include 314 | (6.32) battery saver (ui.batterySaver): on a battery, ned does less — no cursor glide, the compiler checks on save rather than while you type, no AI completion as you … |
-| [`app/lowmem.nim`](../../src/ned/app/lowmem.nim) | include 315 | (6.37) short of memory (ui.lowMemory): when the system has little left to give — on a phone, Android then closes apps, Termux among them, with ned and its terminal — … |
-| [`app/headless.nim`](../../src/ned/app/headless.nim) | include 318 | Headless vim mode (`ned -es`): the editor's own keys with no terminal and no screen |
-| [`app/completions.nim`](../../src/ned/app/completions.nim) | include 319 | Tab completion of ned's and nedfmt's options in bash, zsh, fish, PowerShell and nushell: `ned --completions SHELL` prints the script |
-| [`app/main.nim`](../../src/ned/app/main.nim) | include 320 | The main loop (input, jobs, language servers, timers, drawing) and the command line: --help, --bench, --update, files formatted, the remote socket |
+| [`app/keyboard.nim`](../../src/ned/app/keyboard.nim) | include 282 | Keys routed: ned's global keys, the terminal's, the editor's, your own bindings, key names, conflicts |
+| [`app/setupcheck.nim`](../../src/ned/app/setupcheck.nim) | include 283 | Setup check (Help ▸ Check setup, ned --check) and info for bug reports |
+| [`app/perfreport.nim`](../../src/ned/app/perfreport.nim) | include 284 | Help › Performance: how fast frames are made, how much each sends to the terminal and how long the terminal takes to draw it, what runs in the background, the memory … |
+| [`app/usercommands.nim`](../../src/ned/app/usercommands.nim) | include 301 | your own commands (the "commands" setting): shell commands in the palette, with placeholders |
+| [`app/lint.nim`](../../src/ned/app/lint.nim) | include 302 | ned --lint (and nedls --lint): the engine's own checks over files or folders, without the compiler — a misspelled name, a field that is not there, a wrong number of … |
+| [`app/commandlist.nim`](../../src/ned/app/commandlist.nim) | include 309 | the list of the command palette: every command with its name and the key (or the words) shown beside it, and the Markdown page of them that `ned --doc-commands` writes |
+| [`app/control.nim`](../../src/ned/app/control.nim) | include 310 | Remote control: a socket only you can reach (in ned's private folder, 0600), so that the ned that is running can be told what to do — · `ned FILE` typed in ned's own … |
+| [`app/update.nim`](../../src/ned/app/update.nim) | include 314 | ned --update: the newest release (GitHub's newest release, else its newest version tag), installed the way this ned was — built with nimble, a checkout built in … |
+| [`app/battery.nim`](../../src/ned/app/battery.nim) | include 315 | (6.32) battery saver (ui.batterySaver): on a battery, ned does less — no cursor glide, the compiler checks on save rather than while you type, no AI completion as you … |
+| [`app/lowmem.nim`](../../src/ned/app/lowmem.nim) | include 316 | (6.37) short of memory (ui.lowMemory): when the system has little left to give — on a phone, Android then closes apps, Termux among them, with ned and its terminal — … |
+| [`app/headless.nim`](../../src/ned/app/headless.nim) | include 319 | Headless vim mode (`ned -es`): the editor's own keys with no terminal and no screen |
+| [`app/completions.nim`](../../src/ned/app/completions.nim) | include 320 | Tab completion of ned's and nedfmt's options in bash, zsh, fish, PowerShell and nushell: `ned --completions SHELL` prints the script |
+| [`app/main.nim`](../../src/ned/app/main.nim) | include 321 | The main loop (input, jobs, language servers, timers, drawing) and the command line: --help, --bench, --update, files formatted, the remote socket |
 
 ## c
 
@@ -74,18 +74,18 @@ Ned's own C and C++ engine, C in Nim (emit, wrappers), clangd.
 |---|---|---|
 | [`c/cindex.nim`](../../src/ned/c/cindex.nim) | module | ned's own C engine: an index of C files and the headers they include — functions, structs and their members, unions, enums, typedefs, macros, globals, a function's … |
 | [`c/cnim.nim`](../../src/ned/c/cnim.nim) | module | a C header as Nim: its functions, structs, unions, enums, typedefs, #define constants and globals as Nim declarations that import them (importc, header) — from what … |
-| [`c/headers.nim`](../../src/ned/c/headers.nim) | include 234 | C interop: the C side of importc wrappers — headers, prototypes, wrapper checks, c2nim, clangd |
-| [`c/cdoctext.nim`](../../src/ned/c/cdoctext.nim) | include 235 | the documentation of a C declaration (the comment above it in its header or {.emit.}), and its short form |
-| [`c/nimside.nim`](../../src/ned/c/nimside.nim) | include 236 | the Nim side: declarations that import C |
-| [`c/types.nim`](../../src/ned/c/types.nim) | include 237 | C types and their Nim counterparts, for wrappers: an importc declaration checked against its C one |
-| [`c/navigation.nim`](../../src/ned/c/navigation.nim) | include 238 | go to definition and hover from Nim to C: an importc proc's C declaration and its docs |
-| [`c/completion.nim`](../../src/ned/c/completion.nim) | include 239 | completion: header names, and C names for importc |
-| [`c/emit.nim`](../../src/ned/c/emit.nim) | include 240 | C in {.emit.}: completion, hover and F12 with no language server (headers read by ned itself) |
-| [`c/emitclangd.nim`](../../src/ned/c/emitclangd.nim) | include 241 | C in {.emit.} through clangd: a hidden C document per Nim file, with the emitted C on the very lines and columns it has in the .nim file (everything else blank), so … |
-| [`c/c2nim.nim`](../../src/ned/c/c2nim.nim) | include 243 | a C header as Nim: by ned's own C engine (cnim.nim), or with c2nim or futhark |
-| [`c/compiledb.nim`](../../src/ned/c/compiledb.nim) | include 244 | compile_commands.json for clangd |
-| [`c/cdocs.nim`](../../src/ned/c/cdocs.nim) | include 245 | C knowledge in Nim: a wrapper's C documentation, header: / importc: strings, C signatures beside wrappers, a wrapper rewritten from its C declaration, a new wrapper … |
-| [`c/cengine.nim`](../../src/ned/c/cengine.nim) | include 246 | C files with ned's own engine (c.engine): completion — struct members after `.` and `->` too, a call's parameters to fill in, a header's names with their #include —, … |
+| [`c/headers.nim`](../../src/ned/c/headers.nim) | include 235 | C interop: the C side of importc wrappers — headers, prototypes, wrapper checks, c2nim, clangd |
+| [`c/cdoctext.nim`](../../src/ned/c/cdoctext.nim) | include 236 | the documentation of a C declaration (the comment above it in its header or {.emit.}), and its short form |
+| [`c/nimside.nim`](../../src/ned/c/nimside.nim) | include 237 | the Nim side: declarations that import C |
+| [`c/types.nim`](../../src/ned/c/types.nim) | include 238 | C types and their Nim counterparts, for wrappers: an importc declaration checked against its C one |
+| [`c/navigation.nim`](../../src/ned/c/navigation.nim) | include 239 | go to definition and hover from Nim to C: an importc proc's C declaration and its docs |
+| [`c/completion.nim`](../../src/ned/c/completion.nim) | include 240 | completion: header names, and C names for importc |
+| [`c/emit.nim`](../../src/ned/c/emit.nim) | include 241 | C in {.emit.}: completion, hover and F12 with no language server (headers read by ned itself) |
+| [`c/emitclangd.nim`](../../src/ned/c/emitclangd.nim) | include 242 | C in {.emit.} through clangd: a hidden C document per Nim file, with the emitted C on the very lines and columns it has in the .nim file (everything else blank), so … |
+| [`c/c2nim.nim`](../../src/ned/c/c2nim.nim) | include 244 | a C header as Nim: by ned's own C engine (cnim.nim), or with c2nim or futhark |
+| [`c/compiledb.nim`](../../src/ned/c/compiledb.nim) | include 245 | compile_commands.json for clangd |
+| [`c/cdocs.nim`](../../src/ned/c/cdocs.nim) | include 246 | C knowledge in Nim: a wrapper's C documentation, header: / importc: strings, C signatures beside wrappers, a wrapper rewritten from its C declaration, a new wrapper … |
+| [`c/cengine.nim`](../../src/ned/c/cengine.nim) | include 247 | C files with ned's own engine (c.engine): completion — struct members after `.` and `->` too, a call's parameters to fill in, a header's names with their #include —, … |
 | [`c/cchecks.nim`](../../src/ned/c/cchecks.nim) |  | C checks from ned's own engine, while you type and with no compiler: an #include nothing of which is used, a struct whose fields ordered by size take less room, a … |
 
 ## config
@@ -136,9 +136,9 @@ The debugger: gdb, the Debug Adapter Protocol, the debug views.
 | file | | what it is |
 |---|---|---|
 | [`debug/clines.nim`](../../src/ned/debug/clines.nim) | module | the C files of a Nim 2.4 build put right for the debugger |
-| [`debug/gdb.nim`](../../src/ned/debug/gdb.nim) | include 220 | the debugger: gdb's machine interface (breakpoints, stepping, call stack, variables) |
-| [`debug/dap.nim`](../../src/ned/debug/dap.nim) | include 221 | DAP (the Debug Adapter Protocol, as in VS Code and Zed): debugging Python (debugpy), C, C++ and Rust (gdb's own DAP mode, or lldb-dap), Go (delve) … in the same Debug … |
-| [`debug/gdbterm.nim`](../../src/ned/debug/gdbterm.nim) | include 222 | debugging with gdb in the integrated terminal |
+| [`debug/gdb.nim`](../../src/ned/debug/gdb.nim) | include 221 | the debugger: gdb's machine interface (breakpoints, stepping, call stack, variables) |
+| [`debug/dap.nim`](../../src/ned/debug/dap.nim) | include 222 | DAP (the Debug Adapter Protocol, as in VS Code and Zed): debugging Python (debugpy), C, C++ and Rust (gdb's own DAP mode, or lldb-dap), Go (delve) … in the same Debug … |
+| [`debug/gdbterm.nim`](../../src/ned/debug/gdbterm.nim) | include 223 | debugging with gdb in the integrated terminal |
 
 ## editor
 
@@ -187,18 +187,18 @@ Buffers and editing: the edit primitive and undo, cursors, find, folding, saving
 | [`editor/folding.nim`](../../src/ned/editor/folding.nim) | include 209 | IDE features: folding, inlay hints, tests, project symbols, code actions, expand selection, gutter actions, gdb |
 | [`editor/projectsymbols.nim`](../../src/ned/editor/projectsymbols.nim) | include 216 | project-wide symbols (works offline for every language: Nim's and C's from ned's engines, the others' by their shape) |
 | [`editor/selection.nim`](../../src/ned/editor/selection.nim) | include 218 | selection by structure: it grows to the enclosing word, string, brackets, statement and block, and shrinks back |
-| [`editor/spelldicts.nim`](../../src/ned/editor/spelldicts.nim) | include 233 | spell check commands and the dictionary downloads: the next misspelled word, choosing where it checks, downloading hunspell dictionaries, and the quick fixes (change, … |
-| [`editor/inactive.nim`](../../src/ned/editor/inactive.nim) | include 247 | code a compile leaves out, dimmed: Nim's `when` branches that are false on this platform (when defined(windows) on Linux), C's #if 0 and #ifdef __cplusplus … |
-| [`editor/csv.nim`](../../src/ned/editor/csv.nim) | include 263 | CSV tables: sort by a column, a column's summary |
-| [`editor/notebook.nim`](../../src/ned/editor/notebook.nim) | include 265 | Notebook: a Nim or Python file's `# %%` cells run in one session that stays alive, each cell's output drawn under it (rows that are not part of the text: nothing is … |
-| [`editor/tour.nim`](../../src/ned/editor/tour.nim) | include 266 | The Nim tour (Help › Nim tour): sixteen short lessons of Nim that run in the notebook, from the first echo to calling C |
-| [`editor/bookmarks.nim`](../../src/ned/editor/bookmarks.nim) | include 273 | ned 4: bookmarks · local history · crash recovery · git changes & blame |
-| [`editor/localhistoryview.nim`](../../src/ned/editor/localhistoryview.nim) | include 274 | local history and recent projects: a file's earlier saved versions compared with it, folders opened before |
-| [`editor/recovery.nim`](../../src/ned/editor/recovery.nim) | include 275 | crash recovery: unsaved edits kept in recovery files, offered back after a crash |
-| [`editor/hotexit.nim`](../../src/ned/editor/hotexit.nim) | include 276 | hot exit (files.hotExit): quitting keeps the unsaved edits without asking |
-| [`editor/encodingcmds.nim`](../../src/ned/editor/encodingcmds.nim) | include 277 | a file's encoding: reopen it as another, save it as another (the status bar's UTF-8 · Windows-1252 …) |
-| [`editor/lfview.nim`](../../src/ned/editor/lfview.nim) | include 278 | The large-file viewer: a file bigger than editor.viewerSize (512 MB) — a log, a dump, a data file — opened read-only with a window of its lines in memory (LfWin of them) |
-| [`editor/bufforget.nim`](../../src/ned/editor/bufforget.nim) | include 317 | a tab closed: what ned kept about it goes with it |
+| [`editor/spelldicts.nim`](../../src/ned/editor/spelldicts.nim) | include 234 | spell check commands and the dictionary downloads: the next misspelled word, choosing where it checks, downloading hunspell dictionaries, and the quick fixes (change, … |
+| [`editor/inactive.nim`](../../src/ned/editor/inactive.nim) | include 248 | code a compile leaves out, dimmed: Nim's `when` branches that are false on this platform (when defined(windows) on Linux), C's #if 0 and #ifdef __cplusplus … |
+| [`editor/csv.nim`](../../src/ned/editor/csv.nim) | include 264 | CSV tables: sort by a column, a column's summary |
+| [`editor/notebook.nim`](../../src/ned/editor/notebook.nim) | include 266 | Notebook: a Nim or Python file's `# %%` cells run in one session that stays alive, each cell's output drawn under it (rows that are not part of the text: nothing is … |
+| [`editor/tour.nim`](../../src/ned/editor/tour.nim) | include 267 | The Nim tour (Help › Nim tour): sixteen short lessons of Nim that run in the notebook, from the first echo to calling C |
+| [`editor/bookmarks.nim`](../../src/ned/editor/bookmarks.nim) | include 274 | ned 4: bookmarks · local history · crash recovery · git changes & blame |
+| [`editor/localhistoryview.nim`](../../src/ned/editor/localhistoryview.nim) | include 275 | local history and recent projects: a file's earlier saved versions compared with it, folders opened before |
+| [`editor/recovery.nim`](../../src/ned/editor/recovery.nim) | include 276 | crash recovery: unsaved edits kept in recovery files, offered back after a crash |
+| [`editor/hotexit.nim`](../../src/ned/editor/hotexit.nim) | include 277 | hot exit (files.hotExit): quitting keeps the unsaved edits without asking |
+| [`editor/encodingcmds.nim`](../../src/ned/editor/encodingcmds.nim) | include 278 | a file's encoding: reopen it as another, save it as another (the status bar's UTF-8 · Windows-1252 …) |
+| [`editor/lfview.nim`](../../src/ned/editor/lfview.nim) | include 279 | The large-file viewer: a file bigger than editor.viewerSize (512 MB) — a log, a dump, a data file — opened read-only with a window of its lines in memory (LfWin of them) |
+| [`editor/bufforget.nim`](../../src/ned/editor/bufforget.nim) | include 318 | a tab closed: what ned kept about it goes with it |
 | [`editor/autoindent.nim`](../../src/ned/editor/autoindent.nim) |  | Indentation as you type, for Nim (editor.autoDedent): where a closing bracket typed alone on its line goes, and where a branch word (`of`, `elif`, `else`, `except`, … |
 | [`editor/tourlessons.nim`](../../src/ned/editor/tourlessons.nim) |  | The Nim tour's lessons (tour/lesson*.nim), read into ned when it is built, and what ned needs to know of one: its title, its cells' titles, the exercise's answer … |
 
@@ -238,19 +238,19 @@ Git: the changes, commits, blame, merge, GitHub.
 | [`git/status.nim`](../../src/ned/git/status.nim) | include 110 | git status: which files changed (for the file tree and the Git dock), refreshed in the background, and one file's diff view |
 | [`git/watch.nim`](../../src/ned/git/watch.nim) | include 111 | git status when something changes, not every few seconds: the repository's .git folder (a commit, a stage, a branch, a checkout, a pull — from ned, its terminal or … |
 | [`git/mergeeditor.nim`](../../src/ned/git/mergeeditor.nim) | include 198 | the merge editor: ours and theirs side by side above the result (the file itself, with its markers) |
-| [`git/conflicts.nim`](../../src/ned/git/conflicts.nim) | include 267 | git merge conflicts: accept ours / theirs / both, and a side-by-side view against the last commit |
-| [`git/changesview.nim`](../../src/ned/git/changesview.nim) | include 279 | the Git changes view (Git › Changes…, Alt+Shift+G): every change not committed yet, in every file, in one editable multibuffer — each change with a line or two around … |
-| [`git/marks.nim`](../../src/ned/git/marks.nim) | include 280 | git: live change marks, stepping through changes, reverting one, blame |
-| [`git/commands.nim`](../../src/ned/git/commands.nim) | include 284 | git: branches, push/pull that ask for a login in the terminal, commit box, history, stash, blame, more |
-| [`git/setup.nim`](../../src/ned/git/setup.nim) | include 285 | git for a new folder and for other people's projects: init, who you are, clone from a link |
-| [`git/advanced.nim`](../../src/ned/git/advanced.nim) | include 287 | interactive rebase, cherry-pick from a branch, compare branches, branch graph, GitHub (gh) |
-| [`git/history.nim`](../../src/ned/git/history.nim) | include 288 | git: the history of some lines, bisect, worktrees, submodules |
-| [`git/github.nim`](../../src/ned/git/github.nim) | include 289 | the GitHub commands, through the gh command line tool: pull requests, issues and Actions runs as menus, and the CI status of the current branch shown in the status bar |
-| [`git/signin.nim`](../../src/ned/git/signin.nim) | include 290 | signing in to GitHub: GitHub takes no password from git (since 2021), so when a push, pull or fetch needs a login ned offers the ways that work — the GitHub CLI … |
-| [`git/undo.nim`](../../src/ned/git/undo.nim) | include 291 | git: undo — the last things done to the branch (git's reflog: commits, amends, pulls, merges, rebases, resets, switches), each undone in one step: the branch goes … |
-| [`git/precommit.nim`](../../src/ned/git/precommit.nim) | include 292 | checks before a commit (git.checksBeforeCommit): the files to be committed are formatted (ned's own formatters, on what is staged), and the tests that cover them pass |
-| [`git/reviews.nim`](../../src/ned/git/reviews.nim) | include 293 | GitHub review comments of the branch's pull request, on the lines they are about: a note at the end of the line, the whole thread on hover, a list to go through them, … |
-| [`git/aigit.nim`](../../src/ned/git/aigit.nim) | include 294 | the assistant with git: why a line changed (its commit, explained), merge conflicts resolved — and checked by the compiler before you see them — and the staged … |
+| [`git/conflicts.nim`](../../src/ned/git/conflicts.nim) | include 268 | git merge conflicts: accept ours / theirs / both, and a side-by-side view against the last commit |
+| [`git/changesview.nim`](../../src/ned/git/changesview.nim) | include 280 | the Git changes view (Git › Changes…, Alt+Shift+G): every change not committed yet, in every file, in one editable multibuffer — each change with a line or two around … |
+| [`git/marks.nim`](../../src/ned/git/marks.nim) | include 281 | git: live change marks, stepping through changes, reverting one, blame |
+| [`git/commands.nim`](../../src/ned/git/commands.nim) | include 285 | git: branches, push/pull that ask for a login in the terminal, commit box, history, stash, blame, more |
+| [`git/setup.nim`](../../src/ned/git/setup.nim) | include 286 | git for a new folder and for other people's projects: init, who you are, clone from a link |
+| [`git/advanced.nim`](../../src/ned/git/advanced.nim) | include 288 | interactive rebase, cherry-pick from a branch, compare branches, branch graph, GitHub (gh) |
+| [`git/history.nim`](../../src/ned/git/history.nim) | include 289 | git: the history of some lines, bisect, worktrees, submodules |
+| [`git/github.nim`](../../src/ned/git/github.nim) | include 290 | the GitHub commands, through the gh command line tool: pull requests, issues and Actions runs as menus, and the CI status of the current branch shown in the status bar |
+| [`git/signin.nim`](../../src/ned/git/signin.nim) | include 291 | signing in to GitHub: GitHub takes no password from git (since 2021), so when a push, pull or fetch needs a login ned offers the ways that work — the GitHub CLI … |
+| [`git/undo.nim`](../../src/ned/git/undo.nim) | include 292 | git: undo — the last things done to the branch (git's reflog: commits, amends, pulls, merges, rebases, resets, switches), each undone in one step: the branch goes … |
+| [`git/precommit.nim`](../../src/ned/git/precommit.nim) | include 293 | checks before a commit (git.checksBeforeCommit): the files to be committed are formatted (ned's own formatters, on what is staged), and the tests that cover them pass |
+| [`git/reviews.nim`](../../src/ned/git/reviews.nim) | include 294 | GitHub review comments of the branch's pull request, on the lines they are about: a note at the end of the line, the whole thread on hover, a list to go through them, … |
+| [`git/aigit.nim`](../../src/ned/git/aigit.nim) | include 295 | the assistant with git: why a line changed (its commit, explained), merge conflicts resolved — and checked by the compiler before you see them — and the staged … |
 
 ## keymaps
 
@@ -276,7 +276,7 @@ Language servers: the client, their features, nimlangserver and nimsuggest.
 | [`lsp/doclinks.nim`](../../src/ned/lsp/doclinks.nim) | include 73 | more of the language server protocol: problems ned asks for (pull diagnostics — servers that only answer when asked), the file's links (#include "x.h", @import, a … |
 | [`lsp/inlays.nim`](../../src/ned/lsp/inlays.nim) | include 210 | inlay hints (LSP textDocument/inlayHint) |
 | [`lsp/codeactions.nim`](../../src/ned/lsp/codeactions.nim) | include 217 | code actions (quick fixes): ned's own and the language server's, listed at the cursor and applied |
-| [`lsp/embedded.nim`](../../src/ned/lsp/embedded.nim) | include 242 | HTML, CSS, SQL, JSON (and JavaScript) in Nim strings, through their language servers: hidden documents built from what the lexer coloured, one per language (JSON: one … |
+| [`lsp/embedded.nim`](../../src/ned/lsp/embedded.nim) | include 243 | HTML, CSS, SQL, JSON (and JavaScript) in Nim strings, through their language servers: hidden documents built from what the lexer coloured, one per language (JSON: one … |
 
 ## nedls
 
@@ -336,31 +336,31 @@ The Nim IDE: the engine (index/ is a module of its own), the engine worker, chec
 | [`nim/nifcolors.nim`](../../src/ned/nim/nifcolors.nim) | include 195 | colours from the compiler's reading of a saved file (nimnif.nim: Nim 2.4's `nim nif`, or nimony with Nim 3): what each name is as the compiler resolved it — a name a … |
 | [`nim/pnak.nim`](../../src/ned/nim/pnak.nim) | include 196 | pnak, Nim 3's package tool: its pnak.nif lockfile (every package at its commit) read — the outline, hover, F12 to the package's checkout, its problems — and pnak … |
 | [`nim/astview.nim`](../../src/ned/nim/astview.nim) | include 197 | the AST view (Nim: AST view): the code's tree as a macro gets it — `body: untyped` — from Nim's own parser (nim e, parseStmt + treeRepr), and what the macro or … |
-| [`nim/aifix.nim`](../../src/ned/nim/aifix.nim) | include 228 | quick fixes of our own: Nim imports, AI fix/explain |
-| [`nim/stdindex.nim`](../../src/ned/nim/stdindex.nim) | include 230 | Nim: an index of what the standard library exports (for "import std/…" quick fixes) |
-| [`nim/codegen.nim`](../../src/ned/nim/codegen.nim) | include 231 | Nim code generation: missing case branches, $ / == / hash / constructor, doc comment, run a selection |
-| [`nim/refactors.nim`](../../src/ned/nim/refactors.nim) | include 232 | refactors: extract a variable, inline one, "a" & x → fmt"a{x}", and evaluating Nim at compile time |
-| [`nim/fixes.nim`](../../src/ned/nim/fixes.nim) | include 248 | Nim: quick fixes from the compiler's messages (Alt+Enter on the line) Each fix is worked out from the message and the text alone — a list of edits — so it can be … |
-| [`nim/refactor/core.nim`](../../src/ned/nim/refactor/core.nim) | include 249 | Nim refactorings across the project: change a routine's signature, inline it, move it to another module The places are the built-in engine's references (Find references) |
-| [`nim/refactor/signature.nim`](../../src/ned/nim/refactor/signature.nim) | include 250 | Nim: change signature — a proc's parameters reordered, renamed, added or removed, every call updated |
-| [`nim/refactor/inline.nim`](../../src/ned/nim/refactor/inline.nim) | include 251 | inline a routine: each call becomes its body |
-| [`nim/refactor/move.nim`](../../src/ned/nim/refactor/move.nim) | include 252 | move a top-level declaration to another module |
-| [`nim/refactor/reshape.nim`](../../src/ned/nim/refactor/reshape.nim) | include 253 | the bigger refactorings in the editor: object ⇄ ref object, a module split, callback → async, a call's syntax |
-| [`nim/rewrites.nim`](../../src/ned/nim/rewrites.nim) | include 254 | Nim rewrites in the quick-fix list (Alt+Enter), learned from other languages' servers: the type a let or var gets written out (rust-analyzer, Pylance), a call written … |
-| [`nim/quickfixes.nim`](../../src/ned/nim/quickfixes.nim) | include 255 | the quick-fix list (Alt+Enter) for Nim and for the other languages: the fixes for the problems at the cursor, the refactorings the cursor's word allows, and the … |
-| [`nim/profile.nim`](../../src/ned/nim/profile.nim) | include 257 | Nim: run with ned's line profiler — a small module (kept in this file as text) is imported into the program, which samples where it is about every millisecond and … |
-| [`nim/flame.nim`](../../src/ned/nim/flame.nim) | include 258 | the profile as a flame graph: each call stack the profiler saw, the program at the top and what each proc called below it, as wide as the time it took — a tap on a … |
-| [`nim/misc.nim`](../../src/ned/nim/misc.nim) | include 261 | small Nim commands that need no engine: share to the Nim Playground, switch the Nim version (choosenim or grabnim), browse the standard library's names, and list a … |
-| [`nim/nimbletree.nim`](../../src/ned/nim/nimbletree.nim) | include 262 | Nimble: the dependency tree — what the project requires, what that requires in turn, and what is installed |
-| [`nim/refactor/extract.nim`](../../src/ned/nim/refactor/extract.nim) | include 270 | Nim refactors: extract a proc, sort imports, proc ⇄ func |
-| [`nim/nimbleupdates.nim`](../../src/ned/nim/nimbleupdates.nim) | include 271 | Nimble: which dependencies have newer versions (each package's git tags), and moving a requirement up |
-| [`nim/nimbleedit.nim`](../../src/ned/nim/nimbleedit.nim) | include 272 | Editing a .nimble (and a config.nims): the versions a `requires` can name (installed, and the package's git tags) completed and on hover, a dependency added from the … |
-| [`nim/ciworkflow.nim`](../../src/ned/nim/ciworkflow.nim) | include 286 | Nim: add a CI workflow — .github/workflows/ci.yml for the project: its dependencies, build and tests on Linux and macOS with the oldest Nim its .nimble allows and the … |
-| [`nim/extras.nim`](../../src/ned/nim/extras.nim) | include 297 | Nim: what a proc can raise · benchmark a call · nimble release |
-| [`nim/examples.nim`](../../src/ned/nim/examples.nim) | include 298 | Nim: run runnableExamples — the ▶ beside them runs one block, "run all examples" every block in the file |
-| [`nim/worker.nim`](../../src/ned/nim/worker.nim) | include 303 | the engine worker (nim.engineWorker): what the Nim engine works out at length — type and parameter hints, its own checks, misspelled names — worked out by a second … |
-| [`nim/pkgwatch.nim`](../../src/ned/nim/pkgwatch.nim) | include 304 | nimble packages installed (or removed) while ned runs: in ned's terminal, another one, or by nimble setup / atlas |
-| [`nim/warmindex.nim`](../../src/ned/nim/warmindex.nim) | include 316 | ned --warm-index (6.32): Nim's standard library parsed once into the index cache (~/.cache/ned/index), so that the first session's completion, hover and checks start … |
+| [`nim/aifix.nim`](../../src/ned/nim/aifix.nim) | include 229 | quick fixes of our own: Nim imports, AI fix/explain |
+| [`nim/stdindex.nim`](../../src/ned/nim/stdindex.nim) | include 231 | Nim: an index of what the standard library exports (for "import std/…" quick fixes) |
+| [`nim/codegen.nim`](../../src/ned/nim/codegen.nim) | include 232 | Nim code generation: missing case branches, $ / == / hash / constructor, doc comment, run a selection |
+| [`nim/refactors.nim`](../../src/ned/nim/refactors.nim) | include 233 | refactors: extract a variable, inline one, "a" & x → fmt"a{x}", and evaluating Nim at compile time |
+| [`nim/fixes.nim`](../../src/ned/nim/fixes.nim) | include 249 | Nim: quick fixes from the compiler's messages (Alt+Enter on the line) Each fix is worked out from the message and the text alone — a list of edits — so it can be … |
+| [`nim/refactor/core.nim`](../../src/ned/nim/refactor/core.nim) | include 250 | Nim refactorings across the project: change a routine's signature, inline it, move it to another module The places are the built-in engine's references (Find references) |
+| [`nim/refactor/signature.nim`](../../src/ned/nim/refactor/signature.nim) | include 251 | Nim: change signature — a proc's parameters reordered, renamed, added or removed, every call updated |
+| [`nim/refactor/inline.nim`](../../src/ned/nim/refactor/inline.nim) | include 252 | inline a routine: each call becomes its body |
+| [`nim/refactor/move.nim`](../../src/ned/nim/refactor/move.nim) | include 253 | move a top-level declaration to another module |
+| [`nim/refactor/reshape.nim`](../../src/ned/nim/refactor/reshape.nim) | include 254 | the bigger refactorings in the editor: object ⇄ ref object, a module split, callback → async, a call's syntax |
+| [`nim/rewrites.nim`](../../src/ned/nim/rewrites.nim) | include 255 | Nim rewrites in the quick-fix list (Alt+Enter), learned from other languages' servers: the type a let or var gets written out (rust-analyzer, Pylance), a call written … |
+| [`nim/quickfixes.nim`](../../src/ned/nim/quickfixes.nim) | include 256 | the quick-fix list (Alt+Enter) for Nim and for the other languages: the fixes for the problems at the cursor, the refactorings the cursor's word allows, and the … |
+| [`nim/profile.nim`](../../src/ned/nim/profile.nim) | include 258 | Nim: run with ned's line profiler — a small module (kept in this file as text) is imported into the program, which samples where it is about every millisecond and … |
+| [`nim/flame.nim`](../../src/ned/nim/flame.nim) | include 259 | the profile as a flame graph: each call stack the profiler saw, the program at the top and what each proc called below it, as wide as the time it took — a tap on a … |
+| [`nim/misc.nim`](../../src/ned/nim/misc.nim) | include 262 | small Nim commands that need no engine: share to the Nim Playground, switch the Nim version (choosenim or grabnim), browse the standard library's names, and list a … |
+| [`nim/nimbletree.nim`](../../src/ned/nim/nimbletree.nim) | include 263 | Nimble: the dependency tree — what the project requires, what that requires in turn, and what is installed |
+| [`nim/refactor/extract.nim`](../../src/ned/nim/refactor/extract.nim) | include 271 | Nim refactors: extract a proc, sort imports, proc ⇄ func |
+| [`nim/nimbleupdates.nim`](../../src/ned/nim/nimbleupdates.nim) | include 272 | Nimble: which dependencies have newer versions (each package's git tags), and moving a requirement up |
+| [`nim/nimbleedit.nim`](../../src/ned/nim/nimbleedit.nim) | include 273 | Editing a .nimble (and a config.nims): the versions a `requires` can name (installed, and the package's git tags) completed and on hover, a dependency added from the … |
+| [`nim/ciworkflow.nim`](../../src/ned/nim/ciworkflow.nim) | include 287 | Nim: add a CI workflow — .github/workflows/ci.yml for the project: its dependencies, build and tests on Linux and macOS with the oldest Nim its .nimble allows and the … |
+| [`nim/extras.nim`](../../src/ned/nim/extras.nim) | include 298 | Nim: what a proc can raise · benchmark a call · nimble release |
+| [`nim/examples.nim`](../../src/ned/nim/examples.nim) | include 299 | Nim: run runnableExamples — the ▶ beside them runs one block, "run all examples" every block in the file |
+| [`nim/worker.nim`](../../src/ned/nim/worker.nim) | include 304 | the engine worker (nim.engineWorker): what the Nim engine works out at length — type and parameter hints, its own checks, misspelled names — worked out by a second … |
+| [`nim/pkgwatch.nim`](../../src/ned/nim/pkgwatch.nim) | include 305 | nimble packages installed (or removed) while ned runs: in ned's terminal, another one, or by nimble setup / atlas |
+| [`nim/warmindex.nim`](../../src/ned/nim/warmindex.nim) | include 317 | ned --warm-index (6.32): Nim's standard library parsed once into the index cache (~/.cache/ned/index), so that the first session's completion, hover and checks start … |
 | [`nim/index/complete.nim`](../../src/ned/nim/index/complete.nim) |  | answers: completion, hover, definition, signature help |
 | [`nim/index/concepts.nim`](../../src/ned/nim/index/concepts.nim) |  | concepts: which types satisfy one |
 | [`nim/index/consteval.nim`](../../src/ned/nim/index/consteval.nim) |  | compile-time values: a constant expression worked out the way the compiler would, as far as the index knows the names in it — numbers (with shl, and, xor …), strings, … |
@@ -392,8 +392,8 @@ The plugin host (host.nim) and the library plugins are written with (lib/).
 | file | | what it is |
 |---|---|---|
 | [`plugins/decor.nim`](../../src/ned/plugins/decor.nim) | include 41 | plugins: what they put in the editor (gutter signs, text after a line, highlights, status-bar items) and what they declare that the editor's own parts read … |
-| [`plugins/perms.nim`](../../src/ned/plugins/perms.nim) | include 305 | plugin permissions: what a plugin may do beyond editing — run programs, use the network, change files, read and set the clipboard |
-| [`plugins/host.nim`](../../src/ned/plugins/host.nim) | include 306 | Plugins: folders with a plugin.nims (yours: ~/.config/ned/plugins/<name>, a project's: .ned/plugins/<name>, once you trust the folder) run together in one NimScript … |
+| [`plugins/perms.nim`](../../src/ned/plugins/perms.nim) | include 306 | plugin permissions: what a plugin may do beyond editing — run programs, use the network, change files, read and set the clipboard |
+| [`plugins/host.nim`](../../src/ned/plugins/host.nim) | include 307 | Plugins: folders with a plugin.nims (yours: ~/.config/ned/plugins/<name>, a project's: .ned/plugins/<name>, once you trust the folder) run together in one NimScript … |
 | [`plugins/lib/nedlsp.nim`](../../src/ned/plugins/lib/nedlsp.nim) |  | nedlsp — a language server in NimScript |
 | [`plugins/lib/nedplugin.nim`](../../src/ned/plugins/lib/nedplugin.nim) |  | nedplugin — what a ned plugin imports |
 
@@ -405,8 +405,8 @@ Projects and workspaces: the file tree, project search, remote folders over SSH.
 |---|---|---|
 | [`project/files.nim`](../../src/ned/project/files.nim) | include 51 | The project's files: scanned in the background for the picker, the file tree's folders loaded and shown |
 | [`project/remote.nim`](../../src/ned/project/remote.nim) | include 58 | remote folders over SSH: a local copy to edit (tree, search, language servers work as usual) |
-| [`project/workspaces.nim`](../../src/ned/project/workspaces.nim) | include 223 | multi-root workspaces: several folders in one window (tree, quick open, search, language servers) |
-| [`project/remotesync.nim`](../../src/ned/project/remotesync.nim) | include 224 | remote folders over SSH, the working part: the saved list of them, the shared ssh connection, copying the server's files to the local copy (the first pull, the … |
+| [`project/workspaces.nim`](../../src/ned/project/workspaces.nim) | include 224 | multi-root workspaces: several folders in one window (tree, quick open, search, language servers) |
+| [`project/remotesync.nim`](../../src/ned/project/remotesync.nim) | include 225 | remote folders over SSH, the working part: the saved list of them, the shared ssh connection, copying the server's files to the local copy (the first pull, the … |
 
 ## run
 
@@ -419,9 +419,9 @@ Running things: jobs, the output panel, tasks, tests.
 | [`run/output.nim`](../../src/ned/run/output.nim) | include 63 | the Output panel's side of running commands: turning a running job's output into panel lines and problems (compiler messages with their file and line), starting, … |
 | [`run/configs.nim`](../../src/ned/run/configs.nim) | include 64 | run configurations ("run.configs"): the project's ways to run, one of them chosen for Alt+R / ▶ |
 | [`run/checks.nim`](../../src/ned/run/checks.nim) | include 65 | the check that runs when a file is saved: which checker command suits a language, running it as a background job and turning its output into the file's problems, and … |
-| [`run/memcheck.nim`](../../src/ned/run/memcheck.nim) | include 259 | Run with memory checks: the program built with the compiler's address and undefined-behaviour checks (AddressSanitizer, UndefinedBehaviorSanitizer |
-| [`run/configsui.nim`](../../src/ned/run/configsui.nim) | include 296 | Run › Configurations, run with arguments |
-| [`run/tasks.nim`](../../src/ned/run/tasks.nim) | include 299 | Tasks: the project's Makefile targets, package.json scripts, just recipes, Taskfile tasks, cargo, go and nimble — one list (F4 runs the last one again, Shift+F4 … |
+| [`run/memcheck.nim`](../../src/ned/run/memcheck.nim) | include 260 | Run with memory checks: the program built with the compiler's address and undefined-behaviour checks (AddressSanitizer, UndefinedBehaviorSanitizer |
+| [`run/configsui.nim`](../../src/ned/run/configsui.nim) | include 297 | Run › Configurations, run with arguments |
+| [`run/tasks.nim`](../../src/ned/run/tasks.nim) | include 300 | Tasks: the project's Makefile targets, package.json scripts, just recipes, Taskfile tasks, cargo, go and nimble — one list (F4 runs the last one again, Shift+F4 … |
 
 ## sys
 
@@ -446,8 +446,8 @@ The terminal: its output, the built-in terminal emulator, keys and mouse read fr
 | [`term/repltabs.nim`](../../src/ned/term/repltabs.nim) | include 151 | REPL tabs: code is typed in once the REPL shows its prompt |
 | [`term/panel.nim`](../../src/ned/term/panel.nim) | include 152 | the terminal panel: reading the shells' output, drawing one terminal or two side by side with their tabs, command marks and scrollback, and handling their keys, … |
 | [`term/assist.nim`](../../src/ned/term/assist.nim) | include 153 | help at the shell's prompt (6.52), for a shell that marks its commands (OSC 133): suggestions as you type, above the line — your earlier commands, programs, files and … |
-| [`term/repl.nim`](../../src/ned/term/repl.nim) | include 264 | Nim helpers: REPL, export marker, docs, nimble dependencies |
-| [`term/termhost.nim`](../../src/ned/term/termhost.nim) | include 312 | Terminals that outlive ned (terminal.keepRunning) |
+| [`term/repl.nim`](../../src/ned/term/repl.nim) | include 265 | Nim helpers: REPL, export marker, docs, nimble dependencies |
+| [`term/termhost.nim`](../../src/ned/term/termhost.nim) | include 313 | Terminals that outlive ned (terminal.keepRunning) |
 
 ## testing
 
@@ -461,9 +461,9 @@ Test coverage and profiles read for the gutter.
 | [`testing/aitests.nim`](../../src/ned/testing/aitests.nim) | include 213 | tests the AI writes, kept only when they compile and pass |
 | [`testing/explorer.nim`](../../src/ned/testing/explorer.nim) | include 214 | the test explorer: running every test of the project, the list of tests with their status in the side panel, and the run buttons (code lenses) shown on test lines in … |
 | [`testing/onsave.nim`](../../src/ned/testing/onsave.nim) | include 215 | tests on save: the std/unittest file you save — or, saving a module, the test files that import it — compiled and run in the background (nim.testOnSave): ✓ / ✗ beside … |
-| [`testing/aifixtest.nim`](../../src/ned/testing/aifixtest.nim) | include 229 | AI: fix a failing test — the test, its failure and the code it tests go to the model |
-| [`testing/coverage.nim`](../../src/ned/testing/coverage.nim) | include 256 | Nim: test coverage, profiling, playground, compiler versions, docs browser, nimble view |
-| [`testing/proctests.nim`](../../src/ned/testing/proctests.nim) | include 260 | Tests for this proc, from running it: the proc called with arguments its parameters' types suggest (0, 1, 42 |
+| [`testing/aifixtest.nim`](../../src/ned/testing/aifixtest.nim) | include 230 | AI: fix a failing test — the test, its failure and the code it tests go to the model |
+| [`testing/coverage.nim`](../../src/ned/testing/coverage.nim) | include 257 | Nim: test coverage, profiling, playground, compiler versions, docs browser, nimble view |
+| [`testing/proctests.nim`](../../src/ned/testing/proctests.nim) | include 261 | Tests for this proc, from running it: the proc called with arguments its parameters' types suggest (0, 1, 42 |
 
 ## ui
 
@@ -513,12 +513,13 @@ Drawing and the interface: the frame, the editor view, docks, the panel, popups,
 | [`ui/paneviews.nim`](../../src/ned/ui/paneviews.nim) | include 188 | (6.32) a terminal and the assistant in a pane of the editor, a tab among the files — beside the code rather than under it or in a dock: View › Panes › Terminal in a … |
 | [`ui/contextmenus.nim`](../../src/ned/ui/contextmenus.nim) | include 189 | context menus: what a right click (or a long press) offers, wherever it lands — a text field, the gutter, the status bar and each of its parts, the title bar, a … |
 | [`ui/frame.nim`](../../src/ned/ui/frame.nim) | include 199 | drawing one whole frame of the screen — the order everything is drawn in — and the terminal's pointer shape and window title that follow it |
-| [`ui/gutter.nim`](../../src/ned/ui/gutter.nim) | include 219 | gutter clicks: fold markers and run buttons |
-| [`ui/editormenu.nim`](../../src/ned/ui/editormenu.nim) | include 225 | opening a folder as the project, the editor's right-click menu, and scrolling by the mouse wheel in whichever part of the screen it is over |
-| [`ui/dragdrop.nim`](../../src/ned/ui/dragdrop.nim) | include 226 | drag and drop (ui.dragAndDrop): a tab off the tab bar onto a pane or an edge (split there), a file or folder from the file tree onto the editor (opened — at an edge, … |
-| [`ui/mouse.nim`](../../src/ned/ui/mouse.nim) | include 227 | drag handles (split divider, dock edges, bottom panel, scrollbar) and sizes from the keyboard |
-| [`ui/compare.nim`](../../src/ned/ui/compare.nim) | include 269 | the diff tab's keys, the commands that compare a file with its last commit or with another file, two folders (6.52), and the command that opens a Markdown preview |
-| [`ui/telescope.nim`](../../src/ned/ui/telescope.nim) | include 307 | Telescope: one finder for everything (as Neovim's telescope.nvim) — Alt+Shift+F, or *Telescope…* in the palette: a list of finders — files, live grep, symbols, … |
+| [`ui/mousesel.nim`](../../src/ned/ui/mousesel.nim) | include 219 | selecting with the mouse: by characters, words or lines (a click, a double or triple click, the line numbers), a drag and Shift+click going on by that unit, extend … |
+| [`ui/gutter.nim`](../../src/ned/ui/gutter.nim) | include 220 | gutter clicks: fold markers and run buttons |
+| [`ui/editormenu.nim`](../../src/ned/ui/editormenu.nim) | include 226 | opening a folder as the project, the editor's right-click menu, and scrolling by the mouse wheel in whichever part of the screen it is over |
+| [`ui/dragdrop.nim`](../../src/ned/ui/dragdrop.nim) | include 227 | drag and drop (ui.dragAndDrop): a tab off the tab bar onto a pane or an edge (split there), a file or folder from the file tree onto the editor (opened — at an edge, … |
+| [`ui/mouse.nim`](../../src/ned/ui/mouse.nim) | include 228 | drag handles (split divider, dock edges, bottom panel, scrollbar) and sizes from the keyboard |
+| [`ui/compare.nim`](../../src/ned/ui/compare.nim) | include 270 | the diff tab's keys, the commands that compare a file with its last commit or with another file, two folders (6.52), and the command that opens a Markdown preview |
+| [`ui/telescope.nim`](../../src/ned/ui/telescope.nim) | include 308 | Telescope: one finder for everything (as Neovim's telescope.nvim) — Alt+Shift+F, or *Telescope…* in the palette: a list of finders — files, live grep, symbols, … |
 
 ## web
 
@@ -527,7 +528,7 @@ Ned's own engines for CSS, HTML, SQL, JavaScript and JSON.
 | file | | what it is |
 |---|---|---|
 | [`web/web.nim`](../../src/ned/web/web.nim) | module | ned's own engines for CSS, HTML, SQL, JavaScript and JSON — completion, hover and problems from what they know of the languages and of your project (its stylesheets' … |
-| [`web/webui.nim`](../../src/ned/web/webui.nim) | include 302 | ned's own CSS, HTML, SQL, JavaScript and JSON in the editor: in .css / .scss / .less, .html, .sql, .js and .json files and where they are embedded (an HTML <style> or … |
+| [`web/webui.nim`](../../src/ned/web/webui.nim) | include 303 | ned's own CSS, HTML, SQL, JavaScript and JSON in the editor: in .css / .scss / .less, .html, .sql, .js and .json files and where they are embedded (an HTML <style> or … |
 | [`web/cssengine.nim`](../../src/ned/web/cssengine.nim) |  | ned's own CSS: where the cursor is (a selector, a property, its value …), what fits there, what a name is, and the mistakes a browser silently drops (an unknown … |
 | [`web/htmlengine.nim`](../../src/ned/web/htmlengine.nim) |  | ned's own HTML: where the cursor is (a tag's name, an attribute, its value, text), what fits there, what an element or attribute is, and the mistakes a browser … |
 | [`web/jsdata.nim`](../../src/ned/web/jsdata.nim) |  | data for ned's own JavaScript engine: the keywords, the standard, browser and Node globals, and the members of the objects scripts use most — names, signatures, one … |

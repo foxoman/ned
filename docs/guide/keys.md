@@ -20,7 +20,7 @@ can add your own (see [Settings](settings.md#settings)).
 | Alt+T | themes (live preview) · Alt+W soft wrap · Alt+L line numbers · Alt+U mouse on/off |
 | right click | context menus everywhere: the editor, its gutter, tabs, files, every dock's items, the status bar's items, the title bar, breadcrumbs, the minimap, the panel, messages, text fields, a picker's rows — on touch: press and hold |
 | drag | split divider, dock edges, the bottom panel's header, the scrollbar, the minimap, a tab (reorder — or out of the tab bar: onto a pane, or to the editor's right or bottom edge to split with it) · a file from the tree: into the editor (opened, or split at the edges), onto a folder (moved, after asking), into the terminal (its path) · selected text: moved (Ctrl or Alt held: copied) — `ui.dragAndDrop` · a dialog's, a form's or a picker's title bar: the box moves out of the way, and opens there again next time (each kind of box keeps its place until ned quits) |
-| text fields | click places the cursor, drag or Shift+arrows select, double-click a word, triple-click all, Ctrl+A/C/X/V, right-click for Cut/Copy/Paste |
+| text fields | click places the cursor, drag or Shift+arrows select, Shift+click extends, double-click a word (a drag then by words), triple-click all, Ctrl+A/C/X/V, right-click for Cut/Copy/Paste |
 | wheel | scroll · Shift+wheel or tilt wheel: sideways · over the tabs: switch tabs |
 
 ## Files and navigation
@@ -54,6 +54,9 @@ can add your own (see [Settings](settings.md#settings)).
 | Ctrl+D · Alt+A | next occurrence · all occurrences (multi-cursor) |
 | Alt+J / Alt+K · Alt+Shift+↑↓ | add cursor below / above · Esc back to one cursor |
 | Alt+click · Alt+drag | add a cursor · box (column) selection |
+| click · double · triple, then drag | select characters · words · lines (a drag after a double click goes by words, after a triple click by lines); a drag on the line numbers selects lines; held at the editor's edge it goes on scrolling |
+| Shift+click | extend the selection to there, by the unit it began with (characters, words, lines) — on the line numbers by lines · where the terminal keeps Shift+click: Alt+Shift+E (extend mode: clicks and taps extend), or the right-click menu's *Select to here* ([Selecting with the mouse](editing.md#selecting-with-the-mouse)) |
+| middle click | paste what you last selected with the mouse (on a Linux desktop the system's PRIMARY selection) — `editor.primarySelection` |
 | Alt+Shift+→ / ← | grow / shrink the selection by the code's structure (name, call, argument, statement, block, routine) |
 | Alt+Shift+S | surround: brackets, quotes, a tag or a block around the selection (*Edit › Surround* also changes or deletes a pair) |
 | Alt+Shift+U | undo history: every state of the file, the undo tree's branches too, with the text there |

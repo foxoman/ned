@@ -8,6 +8,7 @@ var
   fieldDragSecret = false
   fieldClickAt: MonoTime
   fieldClicks, fieldClickX = 0
+  fieldWordA, fieldWordB = -1     # a double click's word: a drag from it goes on by words (-1: by characters)
 
 func fieldBulletByte(text: string, k: int): int =
   ## (a secret field shows a • per character) the byte where character k starts
@@ -32,19 +33,31 @@ proc fieldByteAt(text: string, bi, x0, x: int, secret: bool): int =
 
 proc fieldPress(tp: ptr string, cp: ptr int, x0, bi: int, secret: bool) =
   ## a mouse press in a field: places the cursor under the pointer; a second press close by within 450 ms selects the
-  ## word, a third everything; remembers the field so that a drag goes on selecting in it
+  ## word (a drag then goes on by words), a third everything; Shift+click extends the selection to the pointer;
+  ## remembers the field so that a drag goes on selecting in it
   let idx = clamp(fieldByteAt(tp[], bi, x0, mouseX, secret), 0, tp[].len)
-  if msSince(fieldClickAt) < 450 and abs(mouseX - fieldClickX) <= 1 and fieldDragText == tp: inc fieldClicks
+  if mouseShift:
+    # (the other end stays: the selection's, or the cursor where it was)
+    let anchor = if fieldOwns(tp[]) and fieldSelAnchor >= 0: fieldSelAnchor else: cp[]
+    fieldSelect(tp[], anchor, idx)
+    cp[] = idx
+    fieldWordA = -1
+    fieldClicks = 0
+  elif msSince(fieldClickAt) < 450 and abs(mouseX - fieldClickX) <= 1 and fieldDragText == tp and fieldClicks < 3:
+    inc fieldClicks
   else: fieldClicks = 1
   fieldClickAt = getMonoTime()
   fieldClickX = mouseX
+  if not mouseShift: fieldWordA = -1
   case fieldClicks
+  of 0: discard                                  # (Shift+click: done above)
   of 2:
     var a = fieldWordStart(tp[], idx)
     var b = fieldWordEnd(tp[], idx)
     if a == b: b = min(tp[].len, nextCluster(tp[], a))
     fieldSelect(tp[], a, b)
     cp[] = b
+    if not secret: (fieldWordA, fieldWordB) = (a, b)
   of 3:
     fieldSelect(tp[], 0, tp[].len)
     cp[] = tp[].len
@@ -56,15 +69,24 @@ proc fieldPress(tp: ptr string, cp: ptr int, x0, bi: int, secret: bool) =
   fieldDragX = x0
   fieldDragBi = bi
   fieldDragSecret = secret
-  if fieldClicks == 1: dragTarget = dtField
+  if fieldClicks <= 2: dragTarget = dtField
   needRender = true
 
 proc fieldDragTo(x: int) =
   ## moves the cursor of the field being dragged in to the character under screen column `x` (the other end of the
-  ## selection stays where the press was)
+  ## selection stays where the press was) — after a double click, to the end of the word there, the first word kept
   if fieldDragText == nil or fieldDragCur == nil: return
-  fieldDragCur[] = clamp(fieldByteAt(fieldDragText[], fieldDragBi, fieldDragX, x, fieldDragSecret), 0,
-                         fieldDragText[].len)
+  let idx = clamp(fieldByteAt(fieldDragText[], fieldDragBi, fieldDragX, x, fieldDragSecret), 0, fieldDragText[].len)
+  if fieldWordA >= 0 and fieldWordB <= fieldDragText[].len:
+    let s = fieldDragText[]
+    if idx < fieldWordA:
+      fieldSelect(fieldDragText[], fieldWordB, fieldWordStart(s, idx))
+      fieldDragCur[] = fieldWordStart(s, idx)
+    else:
+      let e = max(fieldWordB, fieldWordEnd(s, idx))
+      fieldSelect(fieldDragText[], fieldWordA, e)
+      fieldDragCur[] = e
+  else: fieldDragCur[] = idx
   needRender = true
 
 proc drawField(x, y, w: int, text: var string, cur: var int, focused: bool, fg: Rgb = NoColor, bg: Rgb = NoColor,

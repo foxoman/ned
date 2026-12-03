@@ -80,6 +80,7 @@ type
     lineDraw, g1Line, shiftOut: bool
     mouseMode: int        # 0 off, 1000, 1002, 1003
     sgrMouse: bool
+    shiftEscape: bool     # the program asked for Shift with the mouse (CSI > 1 s): Shift+click goes to it
     st: PState
     params: string
     inter: string

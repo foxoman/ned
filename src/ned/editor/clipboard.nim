@@ -18,6 +18,16 @@ proc isWsl(): bool =
 const WslPaste = "powershell.exe -NoProfile -NonInteractive -Command " &
                  "\"[Console]::OutputEncoding=[Text.Encoding]::UTF8; [Console]::Out.Write((Get-Clipboard -Raw))\""
 
+proc clipJob(cmd, text: string) =
+  ## gives `text` to a clipboard helper (`cmd`) in the background, through a private temporary file
+  let f = privTmp("clip")
+  try:
+    writeFile(f, text)
+    discard startJob(jkAux, cmd & " < " & quoteShell(f), rootDir, proc(j: Job) =
+      try: removeFile(f)
+      except CatchableError: discard)
+  except CatchableError: discard
+
 proc clipSet(text: string) =
   ## OSC 52 asks the terminal to copy (Windows Terminal, iTerm2, kitty, WezTerm, Termux …); a helper as well when there is one
   when defined(windows):
@@ -35,14 +45,7 @@ proc clipSet(text: string) =
       # the Windows clipboard, for consoles without OSC 52 and for big copies
       cmd = "powershell.exe -NoProfile -NonInteractive -Command " &
             "\"[Console]::InputEncoding=[Text.Encoding]::UTF8; Set-Clipboard -Value ([Console]::In.ReadToEnd())\""
-    if cmd.len > 0:
-      let f = privTmp("clip")
-      try:
-        writeFile(f, text)
-        discard startJob(jkAux, cmd & " < " & quoteShell(f), rootDir, proc(j: Job) =
-          try: removeFile(f)
-          except CatchableError: discard)
-      except CatchableError: discard
+    if cmd.len > 0: clipJob(cmd, text)
 
 proc clipGet(): string =
   ## the text on the system clipboard, read with the first helper there is (Termux:API, pbpaste, wl-paste, xclip,
@@ -69,12 +72,44 @@ proc clipGet(): string =
       return ""
     if ok: o.replace("\r\n", "\n") else: ""
 
+proc primaryDesktop(): bool =
+  ## a Linux desktop, whose PRIMARY selection programs share (not Termux, macOS, WSL or Windows: they have none)
+  when defined(windows) or defined(macosx): false
+  else: not isTermux() and not isWsl() and (getEnv("WAYLAND_DISPLAY").len > 0 or getEnv("DISPLAY").len > 0)
+
+proc primarySet(text: string) =
+  ## text selected with the mouse (editor.primarySelection): kept for a middle click, and on a Linux desktop put in
+  ## the system's PRIMARY selection with the first helper there is (wl-copy, xclip, xsel) — never with OSC 52, which
+  ## some terminals (Termux) take as the clipboard whichever selection it names. The clipboard is not touched
+  if not cfgPrimary or text.len == 0 or text.len > 4_000_000: return
+  nedPrimary = text
+  if not primaryDesktop(): return
+  var cmd = ""
+  if getEnv("WAYLAND_DISPLAY").len > 0 and findExe("wl-copy").len > 0: cmd = "wl-copy --primary"
+  elif getEnv("DISPLAY").len > 0 and findExe("xclip").len > 0: cmd = "xclip -selection primary"
+  elif getEnv("DISPLAY").len > 0 and findExe("xsel").len > 0: cmd = "xsel --primary --input"
+  if cmd.len > 0: clipJob(cmd, text)
+
+proc primaryGet(): string =
+  ## what a middle click pastes: on a Linux desktop the system's PRIMARY selection (the text last selected in any
+  ## program), else — or when no helper answers — what was last selected with the mouse in ned
+  if primaryDesktop() and not sysClipBroken:
+    var cmd = ""
+    if getEnv("WAYLAND_DISPLAY").len > 0 and findExe("wl-paste").len > 0: cmd = "wl-paste --primary --no-newline"
+    elif getEnv("DISPLAY").len > 0 and findExe("xclip").len > 0: cmd = "xclip -selection primary -o"
+    elif getEnv("DISPLAY").len > 0 and findExe("xsel").len > 0: cmd = "xsel --primary --output"
+    if cmd.len > 0:
+      let (ok, o, _) = runFilter(cmd, "", rootDir, 800)
+      if ok and o.len > 0: return o.replace("\r\n", "\n")
+  nedPrimary
+
 proc copySel(cut: bool) =
   ## copies (or cuts) the selection. With nothing selected it takes the cursors' whole lines, each line once (line
   ## mode); otherwise each cursor's selected text. The pieces are kept in clipParts, so pasting with as many cursors
   ## gives each its own, and the joined text goes to the system clipboard. Cutting removes the text, and a message says
   ## how much was copied.
   let b = buf()
+  extendMode = false                  # (Copy and Cut end extend mode: the selection is done)
   var lineMode = true
   for c in b.cursors:
     if c.hasSel: lineMode = false

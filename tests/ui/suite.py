@@ -343,6 +343,13 @@ def t_reset_settings():
 def press(x, y): tm('send-keys', '-t', 'f', '-l', '\x1b[<0;%d;%dM' % (x, y)); time.sleep(0.08)
 def drag(x, y): tm('send-keys', '-t', 'f', '-l', '\x1b[<32;%d;%dM' % (x, y)); time.sleep(0.08)
 def release(x, y): tm('send-keys', '-t', 'f', '-l', '\x1b[<0;%d;%dm' % (x, y)); time.sleep(0.3)
+def clicks(x, y, n, b=0):
+    # n quick clicks at (x, y), as a terminal sends them (SGR): a double or a triple click — b the button code: 0 the
+    # left button, 1 the middle, 2 the right, +4 with Shift, +8 Alt, +16 Ctrl
+    for _ in range(n):
+        tm('send-keys', '-t', 'f', '-l', '\x1b[<%d;%d;%dM' % (b, x, y)); time.sleep(0.03)
+        tm('send-keys', '-t', 'f', '-l', '\x1b[<%d;%d;%dm' % (b, x, y)); time.sleep(0.06)
+    time.sleep(0.35)
 
 def t_52_refactors():
     setup()
@@ -13439,6 +13446,262 @@ def t_657_terminal_gutter_click():
         ok = wait_for(r'q{20,}Zq{20,}', 5)
         check('657 … and the shell\'s cursor went to the start of that row', ok, screen())
 
+SEL658 = 'alpha beta gamma\ndelta epsilon zeta\neta theta iota\nkappa lambda mu\nnu xi omicron\n'
+
+def sel658_start(cfg=None, w=100, h=30):
+    # (the five lines of SEL658 in sel.txt; the places of words on screen, the line numbers' column)
+    setup(dict({"nim.nimsuggest": False}, **(cfg or {})))
+    open(W + '/sel.txt', 'w').write(SEL658)
+    start('sel.txt', w=w, h=h); time.sleep(0.4)
+
+def at658(word, second=False):
+    # the screen column (from 1) of the word's first letter — or its second — and its row
+    p = find_on_screen(word)
+    return (p[0] - (0 if second else 1), p[1]) if p else (1, 1)
+
+def gutter658(row):
+    # a column in the line numbers on that row: the first digit's
+    l = screen().split('\n')[row - 1]
+    m = re.search(r'\d', l)
+    return (m.start() + 1) if m else 2
+
+def replaced658():
+    # the selection replaced by Z, the file read back, then the change undone
+    text('Z'); time.sleep(0.25); keys('C-s'); time.sleep(0.45)
+    t = ftext('sel.txt')
+    keys('C-z'); time.sleep(0.25); keys('C-s'); time.sleep(0.45)
+    return t
+
+def t_658_mouse_units():
+    # issue #14 (lou15b): a drag after a double click goes by words, after a triple click by lines; the line numbers
+    # select lines with a drag and with Shift+click; Shift+click goes on by the unit the selection began with; a
+    # fourth quick click is a plain click again
+    sel658_start()
+    bx, by = at658('beta'); tx, ty = at658('theta', True); ix, iy = at658('iota')
+    dx, dy = at658('delta'); kx, ky = at658('kappa')
+    gx = gutter658(dy)
+    # a double click on beta, the button held, dragged to theta
+    mouse(0, bx + 1, by); time.sleep(0.03); mouse(0, bx + 1, by, up=True); time.sleep(0.06)
+    mouse(0, bx + 1, by); time.sleep(0.15); mouse(32, tx, ty); time.sleep(0.25); mouse(0, tx, ty, up=True); time.sleep(0.4)
+    t = replaced658()
+    check('658 a drag after a double click selects whole words', t.startswith('alpha Z iota\n'), repr(t))
+    # a triple click on delta's line, dragged to kappa's
+    for _ in range(2):
+        mouse(0, dx + 1, dy); time.sleep(0.03); mouse(0, dx + 1, dy, up=True); time.sleep(0.06)
+    mouse(0, dx + 1, dy); time.sleep(0.15); mouse(32, kx + 2, ky); time.sleep(0.25); mouse(0, kx + 2, ky, up=True)
+    time.sleep(0.4)
+    t = replaced658()
+    check('658 a drag after a triple click selects whole lines', t == 'alpha beta gamma\nZnu xi omicron\n', repr(t))
+    # a drag on the line numbers
+    mouse(0, gx, dy); time.sleep(0.15); mouse(32, gx, dy + 1); time.sleep(0.25); mouse(0, gx, dy + 1, up=True)
+    time.sleep(0.4)
+    t = replaced658()
+    check('658 a drag on the line numbers selects lines',
+          t == 'alpha beta gamma\nZkappa lambda mu\nnu xi omicron\n', repr(t))
+    # a click, then Shift+click: characters
+    clicks(bx, by, 1); clicks(ix, iy, 1, b=4)
+    t = replaced658()
+    check('658 click, then Shift+click: the characters between', t.startswith('alpha Ziota\n'), repr(t))
+    # a double click, then Shift+click: words
+    time.sleep(0.5); clicks(bx + 1, by, 2); clicks(tx, ty, 1, b=4)
+    t = replaced658()
+    check('658 a double click, then Shift+click: whole words', t.startswith('alpha Z iota\n'), repr(t))
+    # a triple click, then Shift+click: lines
+    time.sleep(0.5); clicks(dx + 1, dy, 3); clicks(kx + 1, ky, 1, b=4)
+    t = replaced658()
+    check('658 a triple click, then Shift+click: whole lines', t == 'alpha beta gamma\nZnu xi omicron\n', repr(t))
+    # a line number, then Shift+click on another
+    time.sleep(0.5); clicks(gx, dy, 1); clicks(gx, ky, 1, b=4)
+    t = replaced658()
+    check('658 a line number, then Shift+click on another: the lines between',
+          t == 'alpha beta gamma\nZnu xi omicron\n', repr(t))
+    # a fourth quick click: a plain click (the cursor there, nothing selected, nothing dragged)
+    time.sleep(0.5); clicks(bx + 1, by, 4)
+    t = replaced658()
+    check('658 a fourth quick click is a plain click', t.startswith('alpha bZeta gamma\n'), repr(t))
+
+def t_658_extend_and_menus():
+    # extend mode (Alt+Shift+E, the touch bar's Extend): a click or a tap extends the selection, the keys that move
+    # the cursor too; Esc or an edit ends it. Select to here in the editor's and the line numbers' menus; with
+    # editor.rightClick "extend" a right click extends (the menu with Ctrl+right click); vim: what the mouse selects
+    # is visual mode
+    sel658_start()
+    bx, by = at658('beta'); ix, iy = at658('iota'); dx, dy = at658('delta'); kx, ky = at658('kappa')
+    gx = gutter658(dy)
+    clicks(bx, by, 1); keys('M-E'); time.sleep(0.3)
+    check('658 extend mode: EXTEND in the status bar', 'EXTEND' in screen(), screen()[-300:])
+    clicks(ix, iy, 1)
+    t = replaced658()
+    check('658 extend mode: a click extends the selection', t.startswith('alpha Ziota\n'), repr(t))
+    check('658 extend mode: … an edit ends it', 'EXTEND' not in screen(), screen()[-300:])
+    clicks(bx, by, 1); keys('M-E'); time.sleep(0.2)
+    for _ in range(4): keys('Right')
+    t = replaced658()
+    check('658 extend mode: the arrows extend the selection', t.startswith('alpha Z gamma\n'), repr(t))
+    keys('M-E'); time.sleep(0.2); keys('Escape'); time.sleep(0.3)
+    check('658 extend mode: Esc ends it', 'EXTEND' not in screen(), screen()[-300:])
+    # Select to here
+    clicks(bx, by, 1)
+    mouse(2, ix, iy); time.sleep(0.05); mouse(2, ix, iy, up=True); time.sleep(0.5)
+    p = find_on_screen('Select to here')
+    check('658 the right-click menu: Select to here', p is not None, screen())
+    if p: click(*p)
+    t = replaced658()
+    check('658 … it selects from the cursor to where the right click was', t.startswith('alpha Ziota\n'), repr(t))
+    clicks(gx, dy, 1)
+    mouse(2, gx, ky); time.sleep(0.05); mouse(2, gx, ky, up=True); time.sleep(0.5)
+    p = find_on_screen('Select lines to here')
+    check('658 the line numbers\' menu: Select lines to here', p is not None, screen())
+    if p: click(*p)
+    t = replaced658()
+    check('658 … the lines from the selection to that one', t == 'alpha beta gamma\nZnu xi omicron\n', repr(t))
+    # right click extends (editor.rightClick)
+    sel658_start({"editor.rightClick": "extend"})
+    bx, by = at658('beta'); ix, iy = at658('iota')
+    clicks(bx, by, 1)
+    mouse(2, ix, iy); time.sleep(0.05); mouse(2, ix, iy, up=True); time.sleep(0.4)
+    t = replaced658()
+    check('658 editor.rightClick extend: a right click extends the selection', t.startswith('alpha Ziota\n'), repr(t))
+    mouse(18, ix, iy); time.sleep(0.05); mouse(18, ix, iy, up=True); time.sleep(0.5)
+    check('658 … Ctrl+right click opens the menu', 'Select to here' in screen() or 'Paste' in screen(), screen())
+    keys('Escape')
+    # vim
+    sel658_start({"editor.keymap": "vim"})
+    bx, by = at658('beta'); dx, dy = at658('delta')
+    clicks(bx + 1, by, 2)
+    check('658 vim: a double click is visual mode, the word selected', 'VISUAL' in screen(), screen()[-300:])
+    text('d'); time.sleep(0.2); text(':w'); keys('Enter'); time.sleep(0.5)
+    check('658 vim: … d deletes the word', ftext('sel.txt').startswith('alpha  gamma\n'), repr(ftext('sel.txt')))
+    clicks(dx + 1, dy, 3)
+    check('658 vim: a triple click is visual-line mode', 'V-LINE' in screen(), screen()[-300:])
+    text('d'); time.sleep(0.2); text(':w'); keys('Enter'); time.sleep(0.5)
+    check('658 vim: … d deletes the line', ftext('sel.txt') == 'alpha  gamma\neta theta iota\nkappa lambda mu\nnu xi omicron\n',
+          repr(ftext('sel.txt')))
+
+def t_658_edge_scroll():
+    # a selection dragged to the editor's edge and held there goes on scrolling while the pointer holds still (a
+    # terminal sends nothing then)
+    setup({"nim.nimsuggest": False})
+    open(W + '/long.txt', 'w').write(''.join('line %03d of the long file\n' % i for i in range(300)))
+    start('long.txt', w=100, h=30); time.sleep(0.4)
+    def first():
+        m = re.search(r'line (\d\d\d) of', screen())
+        return int(m.group(1)) if m else -1
+    x, y = find_on_screen('line 002')
+    mouse(0, x, y); time.sleep(0.1); mouse(32, x, y + 3); time.sleep(0.1)
+    mouse(32, x, 30); time.sleep(0.4)                        # (the status bar: below the editor)
+    a = first(); time.sleep(1.2); b = first()
+    check('658 a drag held below the editor goes on scrolling', a >= 0 and b > a + 8, '%d → %d' % (a, b))
+    mouse(0, x, 30, up=True); time.sleep(0.3)
+    text('Z'); time.sleep(0.2); keys('C-s'); time.sleep(0.4)
+    t = ftext('long.txt')
+    check('658 … and the selection goes with it', t.count('\n') < 280 and 'line 002' not in t.split('\n')[2], t[:200])
+
+def t_658_terminal_primary():
+    # the middle click pastes what was last selected with the mouse (PRIMARY). In ned's terminal: a double click
+    # selects a word (a path whole), a triple click the row, Shift+click extends; Shift+click selects even while a
+    # program there has the mouse — unless it asked for Shift (CSI > 1 s)
+    sel658_start({"terminal.shell": "/bin/bash"}, w=120, h=36)
+    bx, by = at658('beta'); gx, gy = at658('gamma')
+    clicks(bx + 1, by, 2)                                     # beta
+    clicks(gx + 6, gy + 2, 1, b=1)                            # a middle click at the end of eta's line
+    keys('C-s'); time.sleep(0.4)
+    t = ftext('sel.txt')
+    check('658 PRIMARY: a middle click pastes the word selected with the mouse', 'eta theta iotabeta' in t, repr(t))
+    keys('C-z'); keys('C-s'); time.sleep(0.3)
+    keys('C-\\'); time.sleep(1.5)
+    text("echo 'one /tmp/some/path.txt two'"); keys('Enter'); time.sleep(0.8)
+    rows = screen().split('\n')
+    r = max((i for i, l in enumerate(rows) if 'one /tmp/some/path.txt two' in l and 'echo' not in l), default=-1)
+    check('658 terminal: the output is there', r >= 0, screen())
+    if r < 0: return
+    c = rows[r].find('/tmp/some') + 4
+    def pasted(what):
+        # a middle click at the end of the editor's first line, the file saved and read back, the change undone
+        ax, ay = at658('gamma')
+        clicks(ax + 6, ay, 1, b=1); keys('C-s'); time.sleep(0.4)
+        t = ftext('sel.txt')
+        keys('C-z'); keys('C-s'); time.sleep(0.3)
+        return t.split('\n')[0] == 'alpha beta gamma' + what
+    clicks(c + 1, r + 1, 2)
+    check('658 terminal: a double click selects a path whole (a middle click pastes it)', pasted('/tmp/some/path.txt'),
+          ftext('sel.txt'))
+    clicks(c + 1, r + 1, 3)
+    check('658 terminal: a triple click selects the row', pasted('one /tmp/some/path.txt two'), ftext('sel.txt'))
+    o = rows[r].find('one') + 1
+    w2 = rows[r].find('two') + 3
+    clicks(o, r + 1, 1); clicks(w2, r + 1, 1, b=4)
+    check('658 terminal: Shift+click extends the selection', pasted('one /tmp/some/path.txt two'), ftext('sel.txt'))
+    # a program that has the mouse: a click goes to it, Shift+click selects in ned
+    clicks(5, 35, 1); time.sleep(0.4)                         # (the focus back on the terminal: a click in it)
+    text("printf '\\033[?1000h\\033[?1006h'; cat -v"); keys('Enter'); time.sleep(0.8)
+    s = screen().split('\n')
+    yy = max(i for i, l in enumerate(s) if 'cat -v' in l) + 2
+    clicks(10, yy + 1, 1)
+    check('658 terminal: a program that has the mouse gets a click', wait_for(r'\^\[\[<0;', 3), screen())
+    before = screen().count('^[[<4;')
+    clicks(12, yy + 1, 1, b=4)
+    check('658 terminal: … but not Shift+click (it selects in ned)', screen().count('^[[<4;') == before, screen())
+    keys('C-c'); time.sleep(0.3)
+    text("printf '\\033[?1000h\\033[?1006h\\033[>1s'; cat -v"); keys('Enter'); time.sleep(0.8)
+    s = screen().split('\n')
+    yy = max(i for i, l in enumerate(s) if 'cat -v' in l) + 2
+    clicks(12, yy + 1, 1, b=4)
+    check('658 terminal: … unless it asked for Shift (CSI > 1 s)', wait_for(r'\^\[\[<4;', 3), screen())
+    keys('C-c'); time.sleep(0.2); text("printf '\\033[?1000l\\033[>0s'"); keys('Enter')
+
+def t_658_fields():
+    # the one-line fields (the find bar, the palette …): a drag after a double click goes by words, Shift+click
+    # extends the selection
+    sel658_start()
+    keys('C-f'); time.sleep(0.3); text('red green blue'); time.sleep(0.3)
+    rx, ry = at658('red green blue')
+    gx = rx + 4
+    mouse(0, rx + 1, ry); time.sleep(0.03); mouse(0, rx + 1, ry, up=True); time.sleep(0.06)
+    mouse(0, rx + 1, ry); time.sleep(0.15); mouse(32, gx + 1, ry); time.sleep(0.25); mouse(0, gx + 1, ry, up=True)
+    time.sleep(0.3)
+    text('Z'); time.sleep(0.3)
+    check('658 fields: a drag after a double click selects whole words', 'Z blue' in screen(), screen()[:400])
+    zx, zy = at658('Z blue')
+    clicks(zx, zy, 1); clicks(zx + 6, zy, 1, b=4)
+    text('Q'); time.sleep(0.3)
+    s = screen()
+    check('658 fields: Shift+click extends the selection', re.search(r'\bQ\s', s) and 'Z blue' not in s, s[:400])
+    keys('Escape')
+
+def t_658_shift_escape():
+    # ned asks the terminal for Shift+click (CSI > 1 s — xterm and Ghostty then send it to ned rather than selecting
+    # themselves) while its mouse is on, and gives it back (CSI > 0 s) when it leaves
+    import pty, select, signal, fcntl, termios, struct
+    setup()
+    open(W + '/sel.txt', 'w').write(SEL658)
+    env = dict(os.environ, XDG_CONFIG_HOME=CFG, XDG_STATE_HOME=STATE, TERM='xterm-256color', NED_SOCKET='',
+               COLORTERM='truecolor')
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(W)
+        os.execve(BIN, [BIN, 'sel.txt'], env)
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 30, 100, 0, 0))
+    out = b''
+    def read_for(sec):
+        nonlocal out
+        end = time.time() + sec
+        while time.time() < end:
+            r, _, _ = select.select([fd], [], [], 0.1)
+            if r:
+                try: out += os.read(fd, 65536)
+                except OSError: return
+    read_for(3)
+    on = out.find(b'\x1b[>1s')
+    os.write(fd, b'\x11'); read_for(3)                       # (Ctrl+Q: quit)
+    try:
+        os.kill(pid, signal.SIGTERM); read_for(1)
+    except ProcessLookupError: pass
+    try: os.waitpid(pid, 0)
+    except ChildProcessError: pass
+    check('658 ned asks the terminal for Shift+click (CSI > 1 s)', on >= 0, repr(out[:300]))
+    check('658 … and gives it back when it leaves (CSI > 0 s)', out.rfind(b'\x1b[>0s') > on >= 0, repr(out[-300:]))
+
 tests = [t_edit_save_undo, t_find_replace, t_multicursor, t_project_search, t_terminal, t_run_file, t_lsp, t_lsp_diag, t_ai_chat, t_split_zen_theme, t_vim, t_recovery, t_quit_dirty, t_mixed_folder, t_builtin_nimsuggest, t_server_crash_restart, t_engine_member_completion, t_engine_hover_def_sig, t_engine_refs_rename, t_engine_imports, t_engine_without_nimsuggest, t_engine_outline_symbols, t_format_keeps_cursor, t_zen_vim, t_ai_insert, t_format_builtin, t_format_choice, t_reset_settings, t_52_refactors, t_52_format_selection, t_52_conflict, t_52_settings_search, t_52_mouse, t_521_debugger, t_521_touchbar, t_521_bp_follow_edits, t_522_navigation, t_522_peek_hierarchy_stage, t_522_rename_imports, t_522_shortcuts_markdown, t_522_multibuffer, t_522_nim_codegen, t_522_nim_tools, t_53_alerts_and_formatter, t_53_diff_view, t_53_rename_preview, t_53_debugger_watch_test, t_53_user_commands, t_531_help_menus, t_532_polish, t_54_git, t_55_publish, t_56_todos, t_561_review_fixes, t_562_format_cursor, t_563_open_folder, t_564_tiny_screens, t_564_save_safety, t_57_themes, t_57_ai, t_57_nim, t_57_git, t_571_rulers, t_572_editorconfig, t_572_tasks, t_572_errors, t_572_swatches, t_572_examples, t_59_small, t_59_html, t_59_problems_mb, t_59_lsp_more, t_59_langs_tests, t_59_ai_more, t_59_dap, t_510_large, t_510_debug_tools, t_510_testament, t_510_repl, t_510_nimble_outdated, t_510_merge_editor, t_510_spell, t_510_coverage, t_510_langs, t_510_mcp_more, t_510_emmet_css, t_510_sync, t_510_keymaps, t_510_accessible, t_510_workspace, t_510_remote, t_511_stale_errors, t_511_embedded, t_512_c_interop, t_512_refs_big, t_512_comp_stale, t_513_emit_edit, t_513_emit_errors, t_513_emit_c, t_514_emit_clangd, t_515_emit_more, t_515_strings, t_516_quickfixes, t_516_ai_fix, t_517_remote_git, t_517_workspace_git, t_518_macros, t_518_terminal, t_519_refactor, t_519_lists, t_520_agent_check, t_520_ai_tests, t_521_remote, t_521_git, t_521_format_self, t_522_perf, t_523_include, t_523_typehints, t_523_charlit, t_524_debug, t_524_format, t_524_deps, t_525_hints, t_525_engine, t_525_csv, t_525_profile, t_525_macro_nested, t_526_typing_errors, t_527_expand, t_527_complete, t_527_hover, t_528_hierarchy, t_528_refs, t_528_actions, t_529_clangd_fixes, t_529_examples, t_60_includes, t_60_protect, t_61_semantic, t_63_marks, t_63_git, t_63_format, t_63_paste, t_63_cdocs, t_64_engine, t_65_cengine, t_65_ligatures, t_66_cwrap, t_66_zen_menu, t_66_align_hints, t_66_trust, t_66_postfix, t_66_copies, t_66_test_on_save, t_66_ctvalues, t_66_include_check, t_67_github_signin, t_67_git_undo, t_67_commit_checks, t_67_review_comments, t_67_ai_grounded, t_67_ai_fix_test, t_67_format_changed, t_67_format_preview, t_67_yaml_toml, t_67_termux_clock, t_67_rich_colors, t_67_theme_editor, t_67_two_servers, t_67_lsp_links, t_67_ai_plan, t_67_ai_offline, t_68_nedfmt, t_68_engine_checks, t_68_compiler_answers, t_68_macro_names, t_68_settings_panel, t_69_locked_versions, t_69_expected_type, t_69_memory_layout, t_69_raises_hints, t_69_engine_hints, t_69_shared_settings, t_69_toolchain, t_69_lint_and_ci, t_610_expected_multiline, t_610_can_be_func, t_610_concepts, t_610_nim_coverage, t_610_lint_rules, t_610_imports_required, t_610_dep_tree_locked, t_610_project_checks, t_610_fmt_uses, t_611_terminal_scroll, t_611_frames_vt, t_611_perf_report, t_612_hints_ahead, t_612_reflow_comments, t_6112_examples_after_format, t_6112_long_line, t_6112_terminal_flood, t_612_nim3, t_612_nim3_port, t_612_hex, t_612_hex_exe, t_612_big_text, t_613_remote, t_613_terminal_answers, t_613_edit_tools, t_613_vim_filter, t_614_web_css, t_614_web_html, t_614_web_sql, t_614_picker_preview, t_614_jump_labels, t_614_git_new_folder, t_614_format_pieces, t_6141_quick_fix_keys, t_6141_ref_counts, t_6141_showcase, t_615_select_structure, t_615_surround, t_615_vim_surround, t_615_undo_tree, t_615_git_changes, t_615_next_edit, t_615_web_js, t_615_cpp, t_616_engine_worker, t_618_nedls_in_ned, t_619_nimble_resolve, t_619_plugins, t_619_plugins_vim, t_619_plugins_lsp_lang, t_619_hot_exit, t_619_encodings, t_619_key_conflicts, t_620_plugin_language, t_620_plugin_full_nim, t_6241_plugin_check, t_620_ast_docs, t_620_nimble_edit, t_620_emit_names, t_620_viewer, t_620_plugin_list, t_621_emit_format, t_621_reset, t_621_settings_form, t_621_fields, t_621_context_menus, t_621_drag_drop, t_621_atlas, t_621_decompile, t_621_new_project, t_622_settings_controls, t_622_nimscript, t_622_plugin_api, t_622_doc_comments, t_623_decompile_menu, t_623_align_comments, t_623_c_engine, t_623_emit_builtin_c, t_623_nim_rewrites, t_623_call_args, t_624_compiler_explorer, t_624_ce_toolbar, t_6241_dock_view_menu, t_6241_ce_all_procs, t_625_indent, t_625_plugins_menu, t_625_which_key, t_625_oil, t_625_engine_checks,
          t_625_chain_hints, t_625_rename_reach, t_625_completion_recent, t_625_oracle, t_625_c_if, t_625_c_checks,
          t_625_cpp_overloads, t_624_compiler_explorer_c,
@@ -13466,4 +13729,6 @@ tests = [t_edit_save_undo, t_find_replace, t_multicursor, t_project_search, t_te
          t_653_copilot_real, t_653_ide_claude, t_653_ide_gemini, t_653_ide_gemini_real, t_653_ide_hostile,
          t_653_agent_worktree, t_653_terminal_options,
          t_654_ide_restart, t_654_ide_edit, t_654_agent_review, t_654_worktree_mine, t_655_i18n,
-         t_656_built_in_languages, t_6561_names_and_narrow, t_657_minimap_cursor, t_657_server_installed_later, t_657_terminal_gutter_click]
+         t_656_built_in_languages, t_6561_names_and_narrow, t_657_minimap_cursor, t_657_server_installed_later, t_657_terminal_gutter_click,
+         t_658_mouse_units, t_658_extend_and_menus, t_658_edge_scroll, t_658_terminal_primary, t_658_fields,
+         t_658_shift_escape]

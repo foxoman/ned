@@ -135,6 +135,10 @@ proc initCommands() =
   add("Select line", "Ctrl+L", buf().selectLine())
   add("Select next occurrence", "Ctrl+D", buf().selectNextOccurrence())
   add("Select all occurrences", "Alt+A", buf().selectAllOccurrences())
+  # (for terminals that keep Shift+click to themselves, and for touch: Termux sends no Shift with a tap)
+  add("Extend mode: clicks and taps extend the selection", "Alt+Shift+E", (block:
+    focus = fEditor
+    extendModeSet(not extendMode)))
   add("Add cursor below", "Alt+J", buf().addCursorVert(1))
   add("Jump to a word on screen (labels)", "Alt+Shift+J", cmdJumpLabels())
   add("Add cursor above", "Alt+K", buf().addCursorVert(-1))

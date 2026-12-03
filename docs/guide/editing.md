@@ -18,10 +18,62 @@ also in the **Edit** menu and the palette (Ctrl+E). With vim, Emacs or Helix key
 - **Copying by touch** (Termux): a double tap selects a word, a triple tap the whole line — a long one too, all of
   its rows — and while something is selected, **⧉ Copy** in the status bar puts it on Android's clipboard as it is
   in the file. Termux's own long press copies what the screen shows instead: a long line comes with a line break
-  where it wraps, and the ↪ and the line numbers.
+  where it wraps, and the ↪ and the line numbers. To select more than a word or a line by touch, see extend mode
+  below.
 - **Jump labels** (Alt+Shift+J): a letter appears over every word on the screen; type it to go there.
 - **Bookmarks**: Alt+' marks the line (a sign in the gutter), Alt+; and Alt+: go to the next and the one before,
   *Bookmarks: list…* shows them all. They are kept with the folder's session.
+
+## Selecting with the mouse
+
+| | characters | words | lines |
+|---|---|---|---|
+| start | click | double click | triple click, or click a line number |
+| go on | drag | drag (the button held after the double click) | drag — on the text or the line numbers |
+| extend to a place | Shift+click | Shift+click | Shift+click — on the text or a line number |
+
+- A drag or a Shift+click goes on by what the selection began with: after a double click it keeps whole words,
+  after a triple click (or on the line numbers) whole lines — a folded block's hidden lines with its first. Each
+  Shift+click moves the end again; the start stays.
+- **Selecting more than the screen**: drag to the editor's top or bottom edge (onto the tab bar or the status bar)
+  and hold the pointer there — the text goes on scrolling, faster the further out, and the selection with it. With
+  soft wrap off, the same over the line numbers or past the right side scrolls sideways. Or click where it starts,
+  scroll with the wheel (the cursor stays), and Shift+click where it ends.
+- **Extend mode** (Alt+Shift+E, *Edit › Selection › Extend mode*, the right-click menu, or **Extend** on the touch
+  bar): while **EXTEND** shows in the status bar, a click or a tap acts as Shift+click and the arrows, Home, End,
+  PgUp and PgDn extend the selection. Esc, an edit, Copy or Cut end it. It is the way on Termux, which sends no Shift
+  with a tap: tap where the selection starts, then **Extend**, scroll with a finger, and tap where it ends. With the
+  emacs keys, the mark (C-SPC) does the same.
+- **Select to here**: the right-click menu selects from the cursor to where you right-clicked; on the line numbers,
+  *Select lines to here*. With `editor.rightClick` set to `extend`, a right click itself extends the selection, as
+  in xterm and Vim — the menu then opens with Ctrl+right click or a press and hold.
+- **The middle click** pastes what you last selected with the mouse, where you click — in the editor and the
+  terminal. On a Linux desktop that is the system's PRIMARY selection, shared with other programs (with `wl-copy`,
+  `xclip` or `xsel` installed); the clipboard is not touched. `editor.primarySelection` turns it off. Termux keeps
+  the middle button for itself (it pastes Android's clipboard).
+- With the vim keys, what the mouse selects is visual mode — visual-line mode when it went by lines — so `y`, `d`,
+  `c` and `>` act on it, as in Vim with the mouse on.
+- The terminal panel selects the same way: a double click selects a word (a path or a URL whole), a triple click the
+  row, a drag goes on by that, Shift+click extends. While a program there uses the mouse (htop, vim), a click goes to
+  it and Shift+click still selects — unless the program asked for Shift (`CSI > 1 s`).
+- Text fields (the find bar, the palette): a drag after a double click goes by words, Shift+click extends.
+
+### Shift+click and your terminal
+
+Most terminals keep Shift+click for their own selection while a program uses the mouse, so it never reaches ned.
+ned asks for it (`CSI > 1 s`, XTSHIFTESCAPE); where the terminal does not give it, use extend mode or *Select to
+here* — or change the terminal's setting:
+
+| terminal | Shift+click in ned |
+|---|---|
+| xterm, Ghostty | works: they give it when asked (in Ghostty unless `mouse-shift-capture = never`) |
+| iTerm2, macOS Terminal | their own selection is on Option (iTerm2) and Fn (Terminal), so Shift should reach ned |
+| WezTerm | `config.bypass_mouse_reporting_modifiers = 'ALT'` in `wezterm.lua` (Shift then reaches ned, Alt selects in WezTerm) |
+| kitty | Shift is kitty's: its `terminal_select_modifiers` setting names the key that selects in kitty — another one there leaves Shift to ned |
+| PuTTY | untick *Shift overrides application's use of mouse* (Window › Selection) |
+| GNOME Terminal, Ptyxis, Console, Konsole, foot, Alacritty, Contour, Windows Terminal | Shift is always the terminal's: extend mode or *Select to here* |
+| Termux | no Shift, Alt or Ctrl is sent with a tap or a click: extend mode (**Extend** on the touch bar) |
+| tmux, Zellij | as the terminal they run in |
 
 ## Changing text
 

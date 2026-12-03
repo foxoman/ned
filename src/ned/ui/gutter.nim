@@ -1,9 +1,10 @@
 # ── gutter clicks: fold markers and run buttons ──
 
-proc gutterClick(x: int, p: Pos): bool =
+proc gutterClick(x: int, p: Pos, shift = false): bool =
   ## a click at screen column `x` in the editor's gutter on the line of position `p`: the first column runs the line's
   ## code lens (▶ run) or toggles a breakpoint in a Nim file, the last folds or unfolds, the git mark opens the actions
-  ## for that change, and the line numbers select the line; false when the click is not in the gutter
+  ## for that change, and the line numbers select the line — a drag on them more lines, with Shift (or in extend
+  ## mode) the lines from the selection's start to this one; false when the click is not in the gutter
   let b = buf()
   let (ex, _, _, _) = editorRect
   if x >= ex + gutterW or b.isWelcome(): return false
@@ -31,10 +32,9 @@ proc gutterClick(x: int, p: Pos): bool =
     b.setSingle(Pos(line: p.line, col: 0))
     hunkActions()
     return true
-  # clicking a line number selects the line
+  # clicking a line number selects the line (a drag goes on by lines; Shift extends by lines)
   if x > ex and x < ex + gutterW - 1:
-    let e = if p.line < b.lines.high: Pos(line: p.line + 1, col: 0) else: Pos(line: p.line, col: b.lines[p.line].len)
-    b.setSingle(e, Pos(line: p.line, col: 0))
     focus = fEditor
+    mouseLinesPress(p, shift)
     return true
   false

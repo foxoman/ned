@@ -48,6 +48,7 @@ proc drawTouchBar() =
     of "copy": keys.add (tr("Copy"), ctl('c'), "")
     of "cut": keys.add (tr("Cut"), ctl('x'), "")
     of "paste": keys.add (tr("Paste"), ctl('v'), "")
+    of "extend": keys.add (tr("Extend"), Key(kind: kNone), "Extend mode: clicks and taps extend the selection")
     else:
       let eqAt = n.find('=')
       let low = n.toLowerAscii
@@ -78,8 +79,11 @@ proc drawTouchBar() =
     let lab = spaces(pad) & l0 & spaces(pad)
     let w = strWidth(lab)
     if x + w > scrW: break
+    # (Extend lit while extend mode is on)
+    let lit = extendMode and cmd == "Extend mode: clicks and taps extend the selection"
     capture kk, cmd:
-      discard button(x, y, lab, proc() = (if cmd.len > 0: runCmd(cmd) else: handleKey(kk)), "", theme.fg, theme.btnBg)
+      discard button(x, y, lab, proc() = (if cmd.len > 0: runCmd(cmd) else: handleKey(kk)), "",
+                     (if lit: theme.badgeFg else: theme.fg), (if lit: theme.syn[tkKeyword] else: theme.btnBg))
     x += w + 1
 
 # ── progress: a long job fills the status bar as it goes (its background, behind the text); one that cannot say how
@@ -180,6 +184,10 @@ proc drawStatusBar() =
   if macroRecording:
     x = button(x, y, " " & macroBadge() & " ", proc() = macroToggle(), "Recording a macro — click (or Alt+Shift+R) to stop",
                theme.badgeFg, theme.err, {aBold})
+  if extendMode:
+    x = button(x, y, dataText(" " & tr("EXTEND") & " × "), proc() = extendModeSet(false),
+               "Extend mode: a click or a tap extends the selection — click here (or Esc) to end it", theme.badgeFg,
+               theme.syn[tkKeyword], {aBold})
   # (Termux, or the touch bar on: the selection's Copy within reach of a finger — Termux's own long press copies the
   # screen, where a long line is cut into the rows it is shown on)
   if focus == fEditor and b.primary.hasSel and (isTermux() or lay.touchY >= 0) and scrW >= 40:

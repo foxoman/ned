@@ -169,6 +169,8 @@ var
   cfgToasts = true
   cfgFormButtons = true       # ui.formButtons: OK / Cancel under lists and prompts
   cfgDragDrop = true          # ui.dragAndDrop
+  cfgRightExtends = false     # editor.rightClick: "extend" — a right click extends the selection, the menu on hold
+  cfgPrimary = true           # editor.primarySelection: copy on select, middle-click paste
   cfgMessages = "popup"        # info / warnings / errors: "popup" (wrapped, readable) or "statusbar"
   cfgRenamePreview = true
   cfgPersistentUndo = true
@@ -366,6 +368,21 @@ var
   lastClickTime: MonoTime
   lastClickX, lastClickY, clickCount: int
   mouseDragging = false
+  # selecting with the mouse (ui/mousesel): the unit the selection began with and that first unit (the word or lines
+  # clicked: the selection always keeps it), and the selection as the mouse left it — a Shift+click goes on by the
+  # unit only from that one, by characters from any other
+  selUnit = suChar
+  selFromA, selFromB: Pos
+  selMade: tuple[buf, change: int, anchor, head: Pos] = (-1, -1, Pos(), Pos())
+  extendMode = false                 # clicks and taps act as Shift+click (Alt+Shift+E, the touch bar, the menu)
+  extendChange = -1                  # (the text when extend mode began: an edit ends it)
+  mouseShift = false                 # the last mouse press had Shift (the one-line fields, the terminal use it)
+  edgeAt: MonoTime                   # (the last step of the scrolling while a drag holds at an edge)
+  edgeAcc = 0.0                      # (… and the part of a row it owes)
+  ctxPrev: tuple[ok: bool, anchor, head: Pos]   # the cursor before a right click moved it (Select to here)
+  ctxClick = Pos(line: -1)           # where that right click was
+  ctxLong = false                    # the right click is a press and hold (editor.rightClick extend: the menu still)
+  nedPrimary = ""                    # the last text selected with the mouse: a middle click pastes it
   commands: seq[Command]
   lastRunCmd = ""
   gitBranch = ""

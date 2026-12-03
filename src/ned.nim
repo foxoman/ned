@@ -265,6 +265,7 @@ include ned/testing/onsave
 include ned/editor/projectsymbols
 include ned/lsp/codeactions
 include ned/editor/selection
+include ned/ui/mousesel
 include ned/ui/gutter
 include ned/debug/gdb
 include ned/debug/dap

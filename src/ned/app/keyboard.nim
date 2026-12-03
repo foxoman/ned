@@ -141,6 +141,9 @@ proc globalKey(k: Key): bool =
       of 't': cmdThemes()
       of 'T': reopenClosedTab()
       of 'J': cmdJumpLabels()                 # Alt+Shift+J: a label on each word on screen
+      of 'E':                                 # Alt+Shift+E: extend mode — clicks and taps act as Shift+click
+        focus = fEditor
+        extendModeSet(not extendMode)
       of 'G':                                 # Alt+Shift+G: every change not committed, in one editable view
         focus = fEditor
         cmdGitChanges()
@@ -261,6 +264,15 @@ proc editorKey(k: Key) =
   for c in b.cursors.mitems:
     c.head = b.clampPos(c.head)
     c.anchor = b.clampPos(c.anchor)
+  # (extend mode: Esc ends it — the selection stays — and the keys that move the cursor extend the selection, as
+  # with Shift held)
+  var k = k
+  if extendMode:
+    if k.kind == kEsc and k.mods == {}:
+      extendModeSet(false)
+      return
+    if k.kind in {kLeft, kRight, kUp, kDown, kHome, kEnd, kPgUp, kPgDn} and not cfgVim and cfgKeymap != "helix":
+      k.mods.incl mShift
   let ctrl = mCtrl in k.mods
   let alt = mAlt in k.mods
   let shift = mShift in k.mods

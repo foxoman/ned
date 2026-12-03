@@ -242,6 +242,7 @@ proc mainLoop() =
     if cfgInlayHints and ihPending: timeout = min(timeout, 15)   # (the hints around the screen, a chunk at a time)
     if cb0.gitHasBase and cb0.gitAt != cb0.changeId: timeout = min(timeout, 250)
     if lspRestartAt.len > 0 or lspHoldAttach.len > 0: timeout = min(timeout, 100)
+    if edgeWanted(): timeout = min(timeout, 30)              # (a selection dragged and held at an edge: scrolling)
     if cfgGhostOn and cb0.dirty and cb0.changeId != ghostAskedChange:
       timeout = min(timeout, max(250, sInt("ai.inlineCompletionDelay")) + 20)
     if cfgBlame and blameText.len == 0 and cb0.inGit: timeout = min(timeout, 400)
@@ -555,6 +556,10 @@ proc mainLoop() =
           if hb == nil: lspHoldAttach.del id
           else: timedWork("language servers started"): lspAttach(hb)
       if lspMissing.len > 0: timedWork("language servers started"): lspLookAgain()
+      if edgeWanted(): timedWork("the selection dragged at an edge"): dragTick()
+      if extendMode and (bufs.len == 0 or buf().changeId != extendChange or focus != fEditor):
+        extendMode = false                       # (an edit, or the focus elsewhere, ends extend mode)
+        needRender = true
       if lspRestartAt.len > 0:
         var due: seq[string]
         for lang, t in lspRestartAt:

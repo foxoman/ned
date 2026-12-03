@@ -136,6 +136,11 @@ UI suite on a quiet machine: under load a few timing-sensitive tests can fail, a
   `languageServerMissing`) and looks again every 2 s while a file of the language is open (`lspLookAgain`; for a
   plugin, `plugLspMissingLook` runs the plugin again once one of its programs is on PATH). A plugin that looks for
   its server with `findExe` calls `languageServerMissing` when it finds none.
+- Selecting with the mouse (`ui/mousesel`, 6.58): a selection remembers the unit it began with (`selUnit`:
+  characters, words, lines) and that first unit (`selFromA`/`selFromB`); a drag (`editorDragTo`), Shift+click and
+  extend mode (`mouseExtendTo`) go on by it. The terminal panel (`termUnitAt`) and the fields (`fieldWordA`) do the
+  same. ned sends XTSHIFTESCAPE (`CSI > 1 s`) with the mouse on, `CSI > 0 s` off; Termux never sends a modifier with
+  a click, so whatever Shift does needs a way without it (extend mode, a menu item).
 - Screenshots (`screenshots/`): every one is drawn from its tmux capture (`screenshots/captures/NAME.ansi`) in the
   Coder Nerd Font Mono by `tests/shots/render.py` — a new one too, never a screen grab
   ([Screenshots](docs/dev/testing.md#screenshots)).

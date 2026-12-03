@@ -247,7 +247,7 @@ proc inSel(t: Term, absRow, col: int): bool =
   true
 
 proc termCmdMenu(ti, ci: int)
-proc termClick(x, y: int)
+proc termClick(x, y: int, mods: set[Mod] = {})
 proc termHelpDraw(ti: int, x0, y0, w, h, gut: int)
 proc termSugKeyHit(t: Term, k: Key): bool
 proc termClickMove(t: Term, x, y: int): bool
@@ -365,7 +365,7 @@ proc drawTermPane(ti: int, x0, y0, w, h: int, focused: bool) =
       curTerm = tix
     termRect = paneRect
     if mouseCtrl and termLinkClick(mouseX, mouseY): return
-    termClick(mouseX, mouseY), "", proc() =
+    termClick(mouseX, mouseY, (if mouseShift: {mShift} else: {}) + (if mouseCtrl: {mCtrl} else: {})), "", proc() =
     if termSplit and tix != curTerm: termOther = curTerm
     curTerm = tix
     termRect = paneRect
@@ -589,23 +589,32 @@ proc termCycle(d: int) =
       if terms[curTerm].paneId == 0: break
   needRender = true
 
-proc termCopySel() =
-  ## copies the terminal's selection to the clipboard (each row without trailing spaces) and says how many characters;
-  ## nothing without a selection
-  let t = curTermObj()
-  if t == nil or not t.hasSel: return
+proc termRowAbs(t: Term, r: int): TRow =
+  ## the terminal's row `r` counted from the top of the scrollback (empty past the screen)
+  if r < 0: @[] elif r < t.sb.len: t.sb[r] elif r - t.sb.len < t.scr.len: t.scr[r - t.sb.len] else: @[]
+
+proc termSelText(t: Term): string =
+  ## the terminal's selection as text: each row without its trailing spaces, the rows joined by line breaks
+  if not t.hasSel: return ""
   var (a, b) = (t.selA, t.selB)
   if b < a: swap(a, b)
   var lines: seq[string]
   for r in a[0] .. b[0]:
-    let row = if r < t.sb.len: t.sb[r] elif r - t.sb.len < t.scr.len: t.scr[r - t.sb.len] else: @[]
+    let row = t.termRowAbs(r)
     var s = ""
     let c0 = if r == a[0]: a[1] else: 0
     let c1 = if r == b[0]: b[1] else: row.high
     for x in max(0, c0) .. min(row.high, c1):
       if row[x].ch != 0: s.addUtf8(int(row[x].ch))
     lines.add s.strip(leading = false)
-  let txt = lines.join("\n")
+  lines.join("\n")
+
+proc termCopySel() =
+  ## copies the terminal's selection to the clipboard (each row without trailing spaces) and says how many characters;
+  ## nothing without a selection
+  let t = curTermObj()
+  if t == nil or not t.hasSel: return
+  let txt = t.termSelText()
   if txt.len > 0:
     clipSet(txt)
     clipParts = @[txt]
@@ -623,34 +632,110 @@ proc mouseToTerm(t: Term, x, y: int, press: bool, btn: int) =
   elif press:
     t.termWrite("\e[M" & char(32 + btn) & char(min(255, 32 + cx)) & char(min(255, 32 + cy)))
 
-proc termClick(x, y: int) =
-  ## a click in the terminal: when the program asked for the mouse and the view is live, sends it a press and a release;
-  ## otherwise it starts a selection at that cell — on the command line being typed, the shell's cursor goes there too
+var
+  termUnit = suChar                 # what the terminal's selection goes by: a click, a double click (a word), a triple
+  termFromA, termFromB: (int, int)  # the unit first selected (absolute row, column): the selection always keeps it
+  termClicks = 0                    # (… counted as the editor counts them)
+  termClickAt: MonoTime
+  termClickXY = (-1, -1)
+
+const TermWordStop = {' ', '\t', '\'', '"', '`', '|', ';', ',', '(', ')', '[', ']', '{', '}', '<', '>', '$'}
+
+proc termUnitAt(t: Term, r, c: int, u: SelUnit): ((int, int), (int, int)) =
+  ## the unit at cell (r, c): the cell (characters), the word there — what lies between spaces, quotes, brackets,
+  ## `|`, `;`, `,` and `$`, so a path or a URL is one word — or the whole row (lines)
+  case u
+  of suChar: ((r, c), (r, c))
+  of suLine: ((r, 0), (r, max(0, t.w - 1)))
+  of suWord:
+    let row = t.termRowAbs(r)
+    proc stop(i: int): bool =
+      ## whether cell i ends a word (a space or a separator; the second half of a wide letter does not)
+      i < 0 or i >= row.len or (row[i].ch != 0 and row[i].ch < 128 and char(row[i].ch) in TermWordStop)
+    if c >= row.len or stop(c): return ((r, c), (r, c))
+    var a = c
+    while not stop(a - 1): dec a
+    var e = c
+    while not stop(e + 1): inc e
+    ((r, a), (r, e))
+
+proc termSelectByUnit(t: Term, r, c: int) =
+  ## the terminal's selection from the unit it began with to the unit at cell (r, c), whichever comes first
+  let (ua, ue) = t.termUnitAt(r, c, termUnit)
+  if ua < termFromA:
+    t.selA = termFromB
+    t.selB = ua
+  else:
+    t.selA = termFromA
+    t.selB = max(ue, termFromB)
+  t.hasSel = true
+
+proc termClick(x, y: int, mods: set[Mod] = {}) =
+  ## a click in the terminal: when the program asked for the mouse and the view is live, sends it a press and a release
+  ## (with Shift only when it asked for that, CSI > 1 s — otherwise Shift+click selects, as in every terminal);
+  ## otherwise it starts a selection at that cell — a double click the word, a triple click the row, a drag going on
+  ## by that unit, Shift+click extending the selection there — and on the command line being typed, the shell's
+  ## cursor goes there too
   let t = curTermObj()
   if t == nil: return
-  if t.mouseMode != 0 and t.view == 0:
-    t.mouseToTerm(x, y, true, 0)
-    t.mouseToTerm(x, y, false, 0)
+  let shift = mShift in mods
+  if t.mouseMode != 0 and t.view == 0 and not (shift and not t.shiftEscape):
+    let btn = (if shift: 4 else: 0) + (if mAlt in mods: 8 else: 0) + (if mCtrl in mods: 16 else: 0)
+    t.mouseToTerm(x, y, true, btn)
+    t.mouseToTerm(x, y, false, btn)
     return
-  discard t.termClickMove(x, y)              # (on the command line being typed: the shell's cursor goes there)
-  let (x0, y0, _, _) = termRect
+  let (x0, y0, w, _) = termRect
   let absRow = t.sb.len - t.view + (y - y0)
-  t.selA = (absRow, max(0, x - x0))
-  t.selB = t.selA
-  t.hasSel = false
+  let col = clamp(x - x0, 0, max(0, w - 1))
+  if shift and t.hasSel:
+    t.termSelectByUnit(absRow, col)
+    termSelecting = true
+    return
+  if msSince(termClickAt) < 450 and abs(x - termClickXY[0]) <= 1 and y == termClickXY[1] and termClicks < 3:
+    inc termClicks
+  else: termClicks = 1
+  termClickAt = getMonoTime()
+  termClickXY = (x, y)
+  if termClicks == 1 and not shift:
+    discard t.termClickMove(x, y)            # (on the command line being typed: the shell's cursor goes there)
+  termUnit = case termClicks
+             of 2: suWord
+             of 3: suLine
+             else: suChar
+  (termFromA, termFromB) = t.termUnitAt(absRow, col, termUnit)
+  t.selA = termFromA
+  t.selB = termFromB
+  t.hasSel = termUnit != suChar
   termSelecting = true
 
-proc termDragTo(x, y: int) =
-  ## carries on a selection while the mouse is dragged: scrolls the view one row when the mouse is above or below the
-  ## terminal and sets the end of the selection to the cell under it
+proc termDragTo(x, y: int, scroll = true) =
+  ## carries on a selection while the mouse is dragged: with `scroll`, a row of scrolling when the mouse is above or
+  ## below the terminal; the end of the selection at the cell under it, by the unit the selection began with
   let t = curTermObj()
   if t == nil: return
   let (x0, y0, w, h) = termRect
-  if y < y0: termScroll(1)
-  elif y >= y0 + h: termScroll(-1)
+  if scroll:
+    if y < y0: termScroll(1)
+    elif y >= y0 + h: termScroll(-1)
   let absRow = t.sb.len - t.view + clamp(y - y0, 0, h - 1)
-  t.selB = (absRow, clamp(x - x0, 0, w - 1))
-  t.hasSel = true
+  t.termSelectByUnit(absRow, clamp(x - x0, 0, w - 1))
+
+proc termSelDone() =
+  ## the button let go after selecting in the terminal: the selection goes to PRIMARY (a middle click pastes it)
+  let t = curTermObj()
+  if t != nil and t.hasSel: primarySet(t.termSelText())
+
+proc termMiddlePaste() =
+  ## a middle click in the terminal: what was last selected with the mouse (the system's PRIMARY selection on a Linux
+  ## desktop) typed into it, as a paste the shell can tell from typing (bracketed paste) when it asked for that
+  let t = curTermObj()
+  if t == nil or not cfgPrimary: return
+  let txt = primaryGet()
+  if txt.len == 0: return
+  focus = fPanel
+  t.view = 0
+  if t.bracketed: t.termWrite("\e[200~" & txt & "\e[201~") else: t.termWrite(txt.replace("\n", "\r"))
+  needRender = true
 
 proc keyBytes(t: Term, k: Key): string =
   ## the bytes a terminal program receives for a key: control letters, Alt as a leading ESC, arrows (the application

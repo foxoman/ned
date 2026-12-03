@@ -297,6 +297,7 @@ proc doCsi(t: Term, fin: char) =
       t.cursorVisible = true
       t.appCursor = false
       t.insertMode = false
+      t.shiftEscape = false
     return
   case fin
   of '@':
@@ -399,6 +400,7 @@ proc doCsi(t: Term, fin: char) =
     if t.inter.len == 0:
       t.sx = t.cx
       t.sy = t.cy
+    elif t.inter == ">": t.shiftEscape = arg(0, 0) == 1     # XTSHIFTESCAPE: Shift+click to the program, or not
   of 'u':
     # a plain `ESC[u` puts the cursor back where `ESC[s` saved it; with a private marker it is the kitty keyboard
     # protocol (`ESC[=5u`, which fish prints after every prompt; `ESC[?u` asks which flags are on), and the cursor
