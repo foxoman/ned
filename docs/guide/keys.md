@@ -55,7 +55,7 @@ can add your own (see [Settings](settings.md#settings)).
 | Alt+J / Alt+K · Alt+Shift+↑↓ | add cursor below / above · Esc back to one cursor |
 | Alt+click · Alt+drag | add a cursor · box (column) selection |
 | click · double · triple, then drag | select characters · words · lines (a drag after a double click goes by words, after a triple click by lines); a drag on the line numbers selects lines; held at the editor's edge it goes on scrolling |
-| Shift+click | extend the selection to there, by the unit it began with (characters, words, lines) — on the line numbers by lines · where the terminal keeps Shift+click: Alt+Shift+E (extend mode: clicks and taps extend), or the right-click menu's *Select to here* ([Selecting with the mouse](editing.md#selecting-with-the-mouse)) |
+| Shift+click | extend the selection to there, by the unit it began with (characters, words, lines) — on the line numbers by lines · where the terminal keeps Shift+click: Alt+click or Ctrl+click with `editor.extendClick`, Alt+Shift+E (extend mode: clicks and taps extend), or the right-click menu's *Select to here* ([Selecting with the mouse](editing.md#selecting-with-the-mouse)) |
 | middle click | paste what you last selected with the mouse (on a Linux desktop the system's PRIMARY selection) — `editor.primarySelection` |
 | Alt+Shift+→ / ← | grow / shrink the selection by the code's structure (name, call, argument, statement, block, routine) |
 | Alt+Shift+S | surround: brackets, quotes, a tag or a block around the selection (*Edit › Surround* also changes or deletes a pair) |

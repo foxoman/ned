@@ -206,7 +206,7 @@ proc handleMouse(k: Key) =
   mouseX = x
   mouseY = y
   mouseCtrl = mCtrl in k.mods
-  mouseShift = mShift in k.mods
+  mouseMods = k.mods
   mouseMovedAt = getMonoTime()
   if splitOn and not k.drag and not menuOpen() and not dialogOpen() and pickKind == pickNone and not helpOpen:
     let pi = paneAt(x, y)
@@ -505,8 +505,10 @@ proc handleMouse(k: Key) =
     return
   let (ok, p) = editorPosAt(x, y)
   if not ok: return
-  # (Shift+click — or a click in extend mode, the emacs mark set — goes on with the selection)
-  let extend = mShift in k.mods or extendActive()
+  # (Shift+click — or a click with editor.extendClick's key, in extend mode, the emacs mark set — goes on with the
+  #  selection)
+  let byKey = extendKeyHeld(k.mods)
+  let extend = mShift in k.mods or byKey or extendActive()
   if gutterClick(x, p, extend): return
   if treeOpen and scrW < 70: treeOpen = false
   focus = fEditor
@@ -519,7 +521,7 @@ proc handleMouse(k: Key) =
   lastClickTime = getMonoTime()
   lastClickX = x
   lastClickY = y
-  if mAlt in k.mods or mCtrl in k.mods:
+  if not byKey and (mAlt in k.mods or mCtrl in k.mods):
     if mCtrl in k.mods and clickCount == 1 and not (mAlt in k.mods):
       # Ctrl+click: go to definition, like desktop editors
       b.setSingle(p)

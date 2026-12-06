@@ -55,8 +55,9 @@ proc selFromCursor(b: Buffer, u: SelUnit) =
   (selFromA, selFromB) = b.unitRange(b.primary.anchor, u)
 
 proc mouseExtendTo(b: Buffer, p: Pos, u = suChar) =
-  ## Shift+click (a click in extend mode, Select to here, a right click with editor.rightClick "extend"): the
-  ## selection goes on from where it began to `p`, by the unit it began with — `u` (lines) on the line numbers
+  ## Shift+click (a click with editor.extendClick's key or in extend mode, Select to here, a right click with
+  ## editor.rightClick "extend"): the selection goes on from where it began to `p`, by the unit it began with — `u`
+  ## (lines) on the line numbers
   b.selFromCursor(u)
   b.selectByUnit(p)
 

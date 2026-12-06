@@ -869,6 +869,8 @@
  "Wrap long lines at the window edge (Alt+W)": "在窗口边缘自动换行长行（Alt+W）",
  "Right click": "右键单击",
  "A right click in the text: menu = its context menu · extend = the selection goes on to where you click (as in xterm and Vim), the menu then with Ctrl+right click or press and hold": "在文本中右键单击：menu = 其上下文菜单 · extend = 选区延伸到点击处（同 xterm 和 Vim），此时菜单用 Ctrl+右键单击或长按打开",
+ "Extend click": "扩展点击",
+ "The key that, held with a click, extends the selection as Shift does — for terminals that keep Shift+click for themselves (Konsole, GNOME Terminal, Xfce Terminal): shift = Shift only · alt = Alt+click too (a cursor is then added with Ctrl+Alt+click) · ctrl = Ctrl+click too (go to definition is then Alt+. or F12)": "点击时按住即可像 Shift 一样扩展选区的键——用于把 Shift+点击留给自己的终端（Konsole、GNOME Terminal、Xfce Terminal）：shift = 仅 Shift · alt = Alt+点击也可以（此时用 Ctrl+Alt+点击添加光标）· ctrl = Ctrl+点击也可以（此时转到定义用 Alt+. 或 F12）",
  "Primary selection": "主选区",
  "Text you select with the mouse is copied for a middle click: a middle click in the editor or the terminal pastes it there. On a Linux desktop it is the system's PRIMARY selection, shared with other programs (with wl-copy, xclip or xsel); the clipboard is not touched": "用鼠标选中的文本会被复制以供中键点击：在编辑器或终端中中键点击即可粘贴到那里。在 Linux 桌面上它就是系统的 PRIMARY 选区，与其他程序共享（通过 wl-copy、xclip 或 xsel）；剪贴板不受影响",
  "Picker preview": "选择器预览",

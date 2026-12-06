@@ -365,7 +365,7 @@ proc drawTermPane(ti: int, x0, y0, w, h: int, focused: bool) =
       curTerm = tix
     termRect = paneRect
     if mouseCtrl and termLinkClick(mouseX, mouseY): return
-    termClick(mouseX, mouseY, (if mouseShift: {mShift} else: {}) + (if mouseCtrl: {mCtrl} else: {})), "", proc() =
+    termClick(mouseX, mouseY, mouseMods), "", proc() =
     if termSplit and tix != curTerm: termOther = curTerm
     curTerm = tix
     termRect = paneRect
@@ -674,11 +674,12 @@ proc termClick(x, y: int, mods: set[Mod] = {}) =
   ## a click in the terminal: when the program asked for the mouse and the view is live, sends it a press and a release
   ## (with Shift only when it asked for that, CSI > 1 s — otherwise Shift+click selects, as in every terminal);
   ## otherwise it starts a selection at that cell — a double click the word, a triple click the row, a drag going on
-  ## by that unit, Shift+click extending the selection there — and on the command line being typed, the shell's
-  ## cursor goes there too
+  ## by that unit, Shift+click (or a click with editor.extendClick's key) extending the selection there — and on the
+  ## command line being typed, the shell's cursor goes there too
   let t = curTermObj()
   if t == nil: return
   let shift = mShift in mods
+  let extend = shift or extendKeyHeld(mods)
   if t.mouseMode != 0 and t.view == 0 and not (shift and not t.shiftEscape):
     let btn = (if shift: 4 else: 0) + (if mAlt in mods: 8 else: 0) + (if mCtrl in mods: 16 else: 0)
     t.mouseToTerm(x, y, true, btn)
@@ -687,7 +688,8 @@ proc termClick(x, y: int, mods: set[Mod] = {}) =
   let (x0, y0, w, _) = termRect
   let absRow = t.sb.len - t.view + (y - y0)
   let col = clamp(x - x0, 0, max(0, w - 1))
-  if shift and t.hasSel:
+  # (Shift+click goes on from the selection, or from the place of the last click in this terminal)
+  if extend and (t.hasSel or (termClicks > 0 and t.selA == termFromA and t.selB == termFromB)):
     t.termSelectByUnit(absRow, col)
     termSelecting = true
     return
@@ -696,7 +698,7 @@ proc termClick(x, y: int, mods: set[Mod] = {}) =
   else: termClicks = 1
   termClickAt = getMonoTime()
   termClickXY = (x, y)
-  if termClicks == 1 and not shift:
+  if termClicks == 1 and not extend:
     discard t.termClickMove(x, y)            # (on the command line being typed: the shell's cursor goes there)
   termUnit = case termClicks
              of 2: suWord

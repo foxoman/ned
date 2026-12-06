@@ -171,6 +171,7 @@ var
   cfgDragDrop = true          # ui.dragAndDrop
   cfgRightExtends = false     # editor.rightClick: "extend" — a right click extends the selection, the menu on hold
   cfgPrimary = true           # editor.primarySelection: copy on select, middle-click paste
+  cfgExtendKey: set[Mod] = {}  # editor.extendClick: Alt or Ctrl held with a click extends, as Shift does
   cfgMessages = "popup"        # info / warnings / errors: "popup" (wrapped, readable) or "statusbar"
   cfgRenamePreview = true
   cfgPersistentUndo = true
@@ -376,7 +377,7 @@ var
   selMade: tuple[buf, change: int, anchor, head: Pos] = (-1, -1, Pos(), Pos())
   extendMode = false                 # clicks and taps act as Shift+click (Alt+Shift+E, the touch bar, the menu)
   extendChange = -1                  # (the text when extend mode began: an edit ends it)
-  mouseShift = false                 # the last mouse press had Shift (the one-line fields, the terminal use it)
+  mouseMods: set[Mod] = {}           # the keys held with the last mouse press (the one-line fields, the terminal)
   edgeAt: MonoTime                   # (the last step of the scrolling while a drag holds at an edge)
   edgeAcc = 0.0                      # (… and the part of a row it owes)
   ctxPrev: tuple[ok: bool, anchor, head: Pos]   # the cursor before a right click moved it (Select to here)
@@ -486,6 +487,15 @@ var
 type DockList = object
   items: seq[SideItem]
   sel, scroll: int
+
+proc extendKeyHeld(mods: set[Mod]): bool =
+  ## the click is made with the key editor.extendClick names (Alt or Ctrl, alone of the two): it extends the
+  ## selection as Shift+click does — for terminals that keep Shift+click for their own selection
+  cfgExtendKey.len > 0 and mods * {mAlt, mCtrl} == cfgExtendKey
+
+proc extendClick(mods: set[Mod]): bool =
+  ## a click that extends the selection: with Shift, or with the key editor.extendClick names
+  mShift in mods or extendKeyHeld(mods)
 
 # ── boxes you move: a dialog, a form or a picker dragged by its title bar stays where you put it (this session) ──
 

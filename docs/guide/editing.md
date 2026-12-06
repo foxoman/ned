@@ -44,6 +44,11 @@ also in the **Edit** menu and the palette (Ctrl+E). With vim, Emacs or Helix key
   PgUp and PgDn extend the selection. Esc, an edit, Copy or Cut end it. It is the way on Termux, which sends no Shift
   with a tap: tap where the selection starts, then **Extend**, scroll with a finger, and tap where it ends. With the
   emacs keys, the mark (C-SPC) does the same.
+- **Alt+click or Ctrl+click** extends instead, with `editor.extendClick` set to `alt` or `ctrl` — for a terminal that
+  keeps Shift+click but sends Alt and Ctrl (Konsole, GNOME Terminal, Xfce Terminal). With `alt`, a cursor is added
+  with Ctrl+Alt+click (and Ctrl+Alt+drag selects a box); with `ctrl`, go to definition is Alt+. or F12. It works on
+  the line numbers, in the terminal panel and in the text fields too; Shift+click still extends. Where the desktop
+  moves windows with Alt+drag (Xfce does), Alt+click never reaches the terminal: choose `ctrl`.
 - **Select to here**: the right-click menu selects from the cursor to where you right-clicked; on the line numbers,
   *Select lines to here*. With `editor.rightClick` set to `extend`, a right click itself extends the selection, as
   in xterm and Vim — the menu then opens with Ctrl+right click or a press and hold.
@@ -61,8 +66,10 @@ also in the **Edit** menu and the palette (Ctrl+E). With vim, Emacs or Helix key
 ### Shift+click and your terminal
 
 Most terminals keep Shift+click for their own selection while a program uses the mouse, so it never reaches ned.
-ned asks for it (`CSI > 1 s`, XTSHIFTESCAPE); where the terminal does not give it, use extend mode or *Select to
-here* — or change the terminal's setting:
+It is the terminal's choice, the same on X11 and Wayland. ned asks for it (`CSI > 1 s`, XTSHIFTESCAPE); where the
+terminal does not give it, change the terminal's setting, or in ned: `editor.extendClick` (Alt+click or Ctrl+click
+extends), `editor.rightClick` set to `extend` (click where the selection starts, right-click where it ends, as in
+xterm), *Select to here* in the right-click menu, or extend mode (Alt+Shift+E):
 
 | terminal | Shift+click in ned |
 |---|---|
@@ -71,7 +78,9 @@ here* — or change the terminal's setting:
 | WezTerm | `config.bypass_mouse_reporting_modifiers = 'ALT'` in `wezterm.lua` (Shift then reaches ned, Alt selects in WezTerm) |
 | kitty | Shift is kitty's: its `terminal_select_modifiers` setting names the key that selects in kitty — another one there leaves Shift to ned |
 | PuTTY | untick *Shift overrides application's use of mouse* (Window › Selection) |
-| GNOME Terminal, Ptyxis, Console, Konsole, foot, Alacritty, Contour, Windows Terminal | Shift is always the terminal's: extend mode or *Select to here* |
+| Konsole | Shift is always Konsole's; it sends Alt and Ctrl with a click and the right click to ned: `editor.extendClick` (`alt` or `ctrl`) or `editor.rightClick` `extend` |
+| GNOME Terminal, Xfce Terminal, Ptyxis, Console, Tilix, Terminator, MATE Terminal (all on VTE) | Shift is always the terminal's; Alt and Ctrl reach ned: `editor.extendClick` (`alt` or `ctrl`) |
+| foot, Alacritty, Contour, Windows Terminal | Shift is always the terminal's: `editor.extendClick`, extend mode or *Select to here* |
 | Termux | no Shift, Alt or Ctrl is sent with a tap or a click: extend mode (**Extend** on the touch bar) |
 | tmux, Zellij | as the terminal they run in |
 

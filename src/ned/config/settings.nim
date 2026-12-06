@@ -196,6 +196,10 @@ proc initSettingDefs() =
   defS("Editor", "editor.rightClick", %"menu", "A right click in the text: menu = its context menu · extend = the " &
        "selection goes on to where you click (as in xterm and Vim), the menu then with Ctrl+right click or press " &
        "and hold", @["menu", "extend"])
+  defS("Editor", "editor.extendClick", %"shift", "The key that, held with a click, extends the selection as Shift " &
+       "does — for terminals that keep Shift+click for themselves (Konsole, GNOME Terminal, Xfce Terminal): shift = " &
+       "Shift only · alt = Alt+click too (a cursor is then added with Ctrl+Alt+click) · ctrl = Ctrl+click too (go " &
+       "to definition is then Alt+. or F12)", @["shift", "alt", "ctrl"])
   defS("Editor", "editor.primarySelection", %true, "Text you select with the mouse is copied for a middle click: a " &
        "middle click in the editor or the terminal pastes it there. On a Linux desktop it is the system's PRIMARY " &
        "selection, shared with other programs (with wl-copy, xclip or xsel); the clipboard is not touched")
@@ -1149,6 +1153,10 @@ proc applySettings() =
   cfgDragDrop = sBool("ui.dragAndDrop")
   cfgRightExtends = sStr("editor.rightClick") == "extend"
   cfgPrimary = sBool("editor.primarySelection")
+  cfgExtendKey = case sStr("editor.extendClick")
+                 of "alt": {mAlt}
+                 of "ctrl": {mCtrl}
+                 else: {}
   cfgMessages = sStr("ui.messages")
   cfgRenamePreview = sBool("editor.renamePreview")
   cfgPersistentUndo = sBool("editor.persistentUndo")

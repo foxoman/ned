@@ -140,7 +140,9 @@ UI suite on a quiet machine: under load a few timing-sensitive tests can fail, a
   characters, words, lines) and that first unit (`selFromA`/`selFromB`); a drag (`editorDragTo`), Shift+click and
   extend mode (`mouseExtendTo`) go on by it. The terminal panel (`termUnitAt`) and the fields (`fieldWordA`) do the
   same. ned sends XTSHIFTESCAPE (`CSI > 1 s`) with the mouse on, `CSI > 0 s` off; Termux never sends a modifier with
-  a click, so whatever Shift does needs a way without it (extend mode, a menu item).
+  a click, so whatever Shift does needs a way without it (extend mode, a menu item). Konsole and VTE's terminals
+  never send Shift with a click but do send Alt and Ctrl: `editor.extendClick` lets one of them extend
+  (`extendKeyHeld`/`extendClick` in `core/state`, used by the editor, the line numbers, the terminal and the fields).
 - Screenshots (`screenshots/`): every one is drawn from its tmux capture (`screenshots/captures/NAME.ansi`) in the
   Coder Nerd Font Mono by `tests/shots/render.py` — a new one too, never a screen grab
   ([Screenshots](docs/dev/testing.md#screenshots)).

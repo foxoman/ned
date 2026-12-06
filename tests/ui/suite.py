@@ -13630,8 +13630,8 @@ def t_658_terminal_primary():
     check('658 terminal: a triple click selects the row', pasted('one /tmp/some/path.txt two'), ftext('sel.txt'))
     o = rows[r].find('one') + 1
     w2 = rows[r].find('two') + 3
-    clicks(o, r + 1, 1); clicks(w2, r + 1, 1, b=4)
-    check('658 terminal: Shift+click extends the selection', pasted('one /tmp/some/path.txt two'), ftext('sel.txt'))
+    clicks(o, r + 1, 1); clicks(w2 - 2, r + 1, 1, b=4)        # (not the whole row: the triple click's is on PRIMARY)
+    check('658 terminal: Shift+click extends the selection', pasted('one /tmp/some/path.txt t'), ftext('sel.txt'))
     # a program that has the mouse: a click goes to it, Shift+click selects in ned
     clicks(5, 35, 1); time.sleep(0.4)                         # (the focus back on the terminal: a click in it)
     text("printf '\\033[?1000h\\033[?1006h'; cat -v"); keys('Enter'); time.sleep(0.8)
@@ -13668,6 +13668,66 @@ def t_658_fields():
     s = screen()
     check('658 fields: Shift+click extends the selection', re.search(r'\bQ\s', s) and 'Z blue' not in s, s[:400])
     keys('Escape')
+
+def t_6581_extend_click():
+    # editor.extendClick: Alt+click ("alt") or Ctrl+click ("ctrl") extends the selection as Shift+click does — for
+    # terminals that keep Shift+click for themselves (Konsole, VTE's) but send Alt and Ctrl with a click — on the text,
+    # the line numbers, the terminal panel and the fields; Ctrl+Alt+click then adds a cursor. Without it, Alt+click
+    # adds a cursor and Ctrl+click goes to the definition, as before
+    sel658_start()
+    bx, by = at658('beta'); ix, iy = at658('iota')
+    clicks(bx, by, 1); clicks(ix, iy, 1, b=8)
+    t = replaced658()
+    check('6581 without editor.extendClick: Alt+click adds a cursor', t.startswith('alpha Zbeta gamma\n') and
+          'eta theta Ziota\n' in t, repr(t))
+    sel658_start({"editor.extendClick": "alt"})
+    bx, by = at658('beta'); ix, iy = at658('iota'); dx, dy = at658('delta'); kx, ky = at658('kappa')
+    clicks(bx, by, 1); clicks(ix, iy, 1, b=8)
+    t = replaced658()
+    check('6581 extendClick alt: Alt+click extends the selection', t.startswith('alpha Ziota\n'), repr(t))
+    clicks(bx + 1, by, 2); clicks(ix + 1, iy, 1, b=8)
+    t = replaced658()
+    check('6581 … by words after a double click', t.startswith('alpha Z\nkappa lambda mu\n'), repr(t))
+    gx = gutter658(dy)
+    clicks(gx, dy, 1); clicks(gx, ky, 1, b=8)
+    t = replaced658()
+    check('6581 … by lines on the line numbers', t == 'alpha beta gamma\nZnu xi omicron\n', repr(t))
+    clicks(bx, by, 1); clicks(dx, dy, 1, b=24)
+    t = replaced658()
+    check('6581 … Ctrl+Alt+click adds a cursor', t.startswith('alpha Zbeta gamma\nZdelta epsilon'), repr(t))
+    keys('Escape')
+    # the find bar
+    keys('C-f'); time.sleep(0.3); text('red green blue'); time.sleep(0.3)
+    rx, ry = at658('red green blue')
+    clicks(rx, ry, 1); clicks(rx + 9, ry, 1, b=8)
+    text('Q'); time.sleep(0.3)
+    s = screen()
+    check('6581 … in a field, Alt+click extends the selection', 'Q blue' in s and 'red green' not in s, s[:400])
+    keys('Escape')
+    sel658_start({"editor.extendClick": "ctrl"})
+    bx, by = at658('beta'); ix, iy = at658('iota'); dx, dy = at658('delta')
+    clicks(bx, by, 1); clicks(ix, iy, 1, b=16)
+    t = replaced658()
+    check('6581 extendClick ctrl: Ctrl+click extends the selection', t.startswith('alpha Ziota\n'), repr(t))
+    clicks(bx, by, 1); clicks(dx, dy, 1, b=8)
+    t = replaced658()
+    check('6581 … and Alt+click still adds a cursor', t.startswith('alpha Zbeta gamma\nZdelta epsilon'), repr(t))
+    # the terminal panel
+    sel658_start({"editor.extendClick": "alt", "terminal.shell": "/bin/bash"}, w=120, h=36)
+    keys('C-\\'); time.sleep(1.5)
+    text("echo 'one /tmp/some/path.txt two'"); keys('Enter'); time.sleep(0.8)
+    rows = screen().split('\n')
+    r = max((i for i, l in enumerate(rows) if 'one /tmp/some/path.txt two' in l and 'echo' not in l), default=-1)
+    check('6581 terminal: the output is there', r >= 0, screen())
+    if r < 0: return
+    o = rows[r].find('one') + 1
+    w2 = rows[r].find('two') + 3
+    clicks(o, r + 1, 1); clicks(w2, r + 1, 1, b=8)
+    ax, ay = at658('gamma')
+    clicks(ax + 6, ay, 1, b=1); keys('C-s'); time.sleep(0.4)
+    t = ftext('sel.txt')
+    check('6581 terminal: Alt+click extends the selection (a middle click pastes it)',
+          t.split('\n')[0] == 'alpha beta gammaone /tmp/some/path.txt two', repr(t))
 
 def t_658_shift_escape():
     # ned asks the terminal for Shift+click (CSI > 1 s — xterm and Ghostty then send it to ned rather than selecting
@@ -13731,4 +13791,4 @@ tests = [t_edit_save_undo, t_find_replace, t_multicursor, t_project_search, t_te
          t_654_ide_restart, t_654_ide_edit, t_654_agent_review, t_654_worktree_mine, t_655_i18n,
          t_656_built_in_languages, t_6561_names_and_narrow, t_657_minimap_cursor, t_657_server_installed_later, t_657_terminal_gutter_click,
          t_658_mouse_units, t_658_extend_and_menus, t_658_edge_scroll, t_658_terminal_primary, t_658_fields,
-         t_658_shift_escape]
+         t_658_shift_escape, t_6581_extend_click]
