@@ -191,7 +191,7 @@ jobs:
         env:
           NEDBIN: ./ned_debug
         run: tests/fuzz/batch.sh ${{ inputs.fuzz_seconds }} mixed vim palette refactor git fixes
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: fuzz-logs
@@ -332,7 +332,7 @@ jobs:
         run: |
           tests/engine/build.sh
           NED_PKGS=$HOME/.nimble/pkgs2 tests/engine/corpus.sh /tmp/engine-out 60 | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: engine-comparison

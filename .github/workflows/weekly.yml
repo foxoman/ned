@@ -62,7 +62,7 @@ jobs:
             code=1
           fi
           exit $code
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: fuzz-asan-logs
@@ -89,7 +89,7 @@ jobs:
           --passC:"-fsanitize=address,undefined -fno-sanitize=null -fno-omit-frame-pointer"
           --passL:"-fsanitize=address,undefined"
           -r tests/fuzz/parsers.nim ${{ inputs.parser_seconds || '150' }} "$(date +%Y%m%d)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: fuzz-parsers-found
