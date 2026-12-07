@@ -98,9 +98,25 @@ def split_params(t):
     if cur.strip(): out.append(cur)
     return out
 
+def drop_aka(p):
+    """clangd's note of what a type name stands for left out — `size_t n (aka unsigned long)`, and a function
+    pointer's `Pfunc f (aka void (*)(struct lua_State *, void *))` with the brackets inside it"""
+    i = p.find('(aka ')
+    while i >= 0:
+        d, j = 0, i
+        while j < len(p):
+            if p[j] == '(': d += 1
+            elif p[j] == ')':
+                d -= 1
+                if d == 0: break
+            j += 1
+        p = p[:i].rstrip() + p[j + 1:]
+        i = p.find('(aka ')
+    return p
+
 def param_type(p):
     """a parameter's type, the way both write it: its name, its default value and the spaces left out"""
-    p = re.sub(r'\s*\(aka [^)]*\)', '', p.split('=')[0]).strip()       # (clangd's "size_t n (aka unsigned long)")
+    p = drop_aka(p.split('=')[0]).strip()
     p = re.sub(r'\b(__restrict__|__restrict|restrict)\b', '', p).strip()
     if p in ('', 'void'): return ''
     m = re.match(r'^(.*[\s*&])([A-Za-z_]\w*)((?:\[[^\]]*\])*)$', p)
