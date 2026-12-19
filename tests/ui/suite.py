@@ -3345,22 +3345,28 @@ def t_512_c_interop():
         check('512 problem: ' + want, want in sc, sc[-1500:])
     check('512 no warning for the ones that fit (mx_name, mx_errno, puts)',
           not re.search(r'\[(8|10|11):', sc), sc[-1500:])
-    keys('Escape'); keys('C-g'); time.sleep(0.4); text('4:8'); keys('Enter'); time.sleep(0.3); keys('F12'); time.sleep(1.5)
-    check('512 F12 on an importc declaration opens the C prototype', 'mathx.h ×' in screen() and 'Ln 7,' in screen(),
+    def goto(spec):
+        # Ctrl+G and `spec` once the Go to line box is up: on a busy machine an Escape and the Ctrl+G after it come in
+        # one read — Alt+Ctrl+G, as a terminal sends it — and the line went into the Problems list (CI, 6.58.1)
+        time.sleep(0.4); keys('C-g')
+        if not wait_for(r'Go to line', 4): keys('C-g'); wait_for(r'Go to line', 4)
+        text(spec); keys('Enter'); time.sleep(0.3)
+    keys('Escape'); goto('4:8'); keys('F12')
+    check('512 F12 on an importc declaration opens the C prototype', wait_for(r'mathx\.h ×', 10) and wait_for(r'Ln 7,', 3),
           screen()[:600] + screen()[-200:])
-    keys('M-,'); time.sleep(0.5)
-    keys('C-g'); time.sleep(0.4); text('14:8'); keys('Enter'); time.sleep(0.3); keys('M-h'); time.sleep(2)
-    check('512 hover on a use shows the C declaration', 'int mx_add(int a, int b)' in screen() and 'C — mathx.h:7' in screen(),
+    keys('M-,'); wait_for(r'wrap\.nim ×', 5)
+    goto('14:8'); keys('M-h')
+    check('512 hover on a use shows the C declaration', wait_for(r'C — mathx\.h:7', 10) and 'int mx_add(int a, int b)' in screen(),
           screen())
     keys('Escape')
-    keys('C-g'); time.sleep(0.4); text('4:18'); keys('Enter'); time.sleep(0.3); keys('M-Enter'); time.sleep(1)
-    check('512 quick fix offered: Use cint', 'Use cint' in screen(), screen())
-    keys('Enter'); time.sleep(1)
-    check('512 the fix changes the type and the warning goes', 'mx_add*(a: cint; b: cint)' in screen() and '▲ 5' in screen(),
-          screen())
-    keys('C-g'); time.sleep(0.4); text('9:8'); keys('Enter'); time.sleep(0.3); keys('M-Enter'); time.sleep(1)
-    keys('C-u'); text('varargs'); time.sleep(0.4); keys('Enter'); time.sleep(1)
-    check('512 quick fix: add {.varargs.}', '{.varargs, importc' in screen() and '▲ 4' in screen(), screen())
+    goto('4:18'); keys('M-Enter')
+    check('512 quick fix offered: Use cint', wait_for('Use cint', 8), screen())
+    keys('Enter')
+    check('512 the fix changes the type and the warning goes',
+          wait_for(r'mx_add\*\(a: cint; b: cint\)', 8) and wait_for('▲ 5', 8), screen())
+    goto('9:8'); keys('M-Enter'); wait_for('Quick fix', 8)
+    keys('C-u'); text('varargs'); time.sleep(0.4); keys('Enter')
+    check('512 quick fix: add {.varargs.}', wait_for(r'\{\.varargs, importc', 8) and wait_for('▲ 4', 8), screen())
     keys('C-End'); keys('Enter'); text('proc z() {.'); time.sleep(1.5)
     check('512 typing {. in a proc line: no internal error (the Nim index)', 'Internal error' not in screen(), screen()[-600:])
     keys('C-z'); keys('C-z'); keys('BSpace'); time.sleep(0.3)
@@ -5017,7 +5023,8 @@ def t_63_git():
     setup({"nim.nimsuggest": None})
     home = TMP + '/home63'
     shutil.rmtree(home, ignore_errors=True); os.makedirs(home)
-    env = 'HOME=%s GIT_CONFIG_NOSYSTEM=1' % home
+    # (GIT_CONFIG_GLOBAL too: a machine that sets it would give git a name of its own)
+    env = 'HOME=%s GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=%s/.gitconfig' % (home, home)
     os.makedirs(W + '/fresh'); open(W + '/fresh/a.nim', 'w').write('echo 1\n')
     start('fresh', w=120, h=34, env_extra=env); time.sleep(1.0)
     palette('Git: initialize a repository here'); time.sleep(0.6)
@@ -13729,6 +13736,55 @@ def t_6581_extend_click():
     check('6581 terminal: Alt+click extends the selection (a middle click pastes it)',
           t.split('\n')[0] == 'alpha beta gammaone /tmp/some/path.txt two', repr(t))
 
+PLUG659 = """import nedplugin
+
+var rows: Buf
+
+command "P659: results":
+  rows = newTab("Results", "alpha 1\\nbeta 2\\ngamma 3\\n")
+
+onClick("*") do (c: Click):
+  if c.buf == rows:
+    var held = ""
+    for k in c.keys: held.add "+" & k
+    message("row " & $(c.pos.line + 1) & " col " & $c.pos.col & " " & c.button & " x" & $c.clicks & held & ": " &
+            c.buf.line(c.pos.line))
+"""
+
+def t_659_plugin_click():
+    # a plugin hears a click in a tab's text (onClick, #15): the line and column, the button, a double click, the keys
+    # held — after ned has moved the cursor there; a drag is not a click
+    setup({"nim.nimsuggest": False})
+    d = CFG + '/ned/plugins/p659'
+    os.makedirs(d, exist_ok=True)
+    open(d + '/plugin.nims', 'w').write(PLUG659)
+    start('src/demo.nim', w=120, h=34); time.sleep(0.8)
+    palette('Plugins panel')
+    ok = wait_for('running · (nim e|native) · 1 plugin', 40)
+    keys('Escape'); time.sleep(0.2)
+    check('659 the plugin with onClick starts with ned', ok, screen())
+    palette('P659: results')
+    check('659 its tab', wait_for('gamma 3', 10), screen())
+    gx, gy = at658('gamma 3')
+    clicks(gx + 2, gy, 1)
+    check('659 onClick: the line, the column, the left button', wait_for(r'row 3 col 2 left x1: gamma 3', 10), screen())
+    check('659 … ned has put the cursor there first', 'Ln 3, Col 3' in screen(), screen()[-300:])
+    bx, by = at658('beta 2')
+    clicks(bx + 1, by, 2)
+    check('659 a double click: clicks 2', wait_for(r'row 2 col 1 left x2: beta 2', 10), screen())
+    ax, ay = at658('alpha 1')
+    clicks(ax, ay, 1, b=16)
+    check('659 the keys held: Ctrl', wait_for(r'row 1 col 0 left x1\+ctrl: alpha 1', 10), screen())
+    keys('Escape'); time.sleep(0.3)
+    clicks(gx + 4, gy, 1, b=2)
+    check('659 the right button (its menu open)', wait_for(r'row 3 col 4 right x1: gamma 3', 10), screen())
+    keys('Escape'); time.sleep(0.3)
+    clicks(bx, by, 1)
+    wait_for(r'row 2 col 0 left x1: beta 2', 10)
+    mouse(0, ax, ay); mouse(32, ax + 3, ay); mouse(32, ax + 5, ay); mouse(0, ax + 5, ay, up=True); time.sleep(1.5)
+    check('659 a drag is not a click', 'row 2 col 0 left x1: beta 2' in screen() and 'row 1 col' not in screen(), screen()[-300:])
+    sh('rm -rf ' + d)
+
 def t_658_shift_escape():
     # ned asks the terminal for Shift+click (CSI > 1 s — xterm and Ghostty then send it to ned rather than selecting
     # themselves) while its mouse is on, and gives it back (CSI > 0 s) when it leaves
@@ -13791,4 +13847,4 @@ tests = [t_edit_save_undo, t_find_replace, t_multicursor, t_project_search, t_te
          t_654_ide_restart, t_654_ide_edit, t_654_agent_review, t_654_worktree_mine, t_655_i18n,
          t_656_built_in_languages, t_6561_names_and_narrow, t_657_minimap_cursor, t_657_server_installed_later, t_657_terminal_gutter_click,
          t_658_mouse_units, t_658_extend_and_menus, t_658_edge_scroll, t_658_terminal_primary, t_658_fields,
-         t_658_shift_escape, t_6581_extend_click]
+         t_658_shift_escape, t_6581_extend_click, t_659_plugin_click]

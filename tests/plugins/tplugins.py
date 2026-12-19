@@ -341,6 +341,13 @@ def run_host(tmp, native):
     sv = h.reg("event", event="save", pattern="*.txt")
     h.call(sv["cb"], {"buf": 1, "path": "/x/a.txt", "lang": "plaintext"})
     check(tag + "an event after saving: its log line", any("saved /x/a.txt (plaintext)" in l for l in h.logs), h.logs)
+    ck = h.reg("event", event="click", pattern="*.csv")
+    check(tag + "onClick registers a click event with its pattern", ck is not None, [r for r in h.regs if r["kind"] == "event"])
+    if ck:
+        h.call(ck["cb"], {"buf": 4, "path": "/x/t.csv", "lang": "csv", "pos": {"line": 3, "col": 2}, "button": "left",
+                          "clicks": 2, "keys": ["ctrl", "alt"]})
+        check(tag + "a click: where, the button, how many times, the keys held, the tab",
+              any("click left x2 at 3:2+ctrl+alt in /x/t.csv (csv, tab 4)" in l for l in h.logs), h.logs[-3:])
     er = h.call(h.reg("command", title="API: raise")["cb"])
     check(tag + "a plugin's exception comes back as the call's error (the host goes on)",
           er and er.get("err") == "on purpose" and h.call(up["cb"]) is not None, er)

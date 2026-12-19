@@ -261,6 +261,10 @@ proc handleMouse(k: Key) =
     else: scrollAt(x, y, d)
     return
   if not k.press:
+    if clickIn.buf >= 0 and pressLeft and not pressMoved and not (cfgLongPress and msSince(pressAt) >= 550):
+      let cb = bufById(clickIn.buf)            # (a click in a tab's text: the plugins that asked hear of it)
+      if cb != nil: plugClick(cb, clickIn.pos, "left", clickIn.clicks, clickIn.mods)
+    clickIn.buf = -1
     if mouseDragging and pressLeft: mouseSelDone()        # (the selection to PRIMARY; vim: visual mode)
     if termSelecting: termSelDone()
     mouseDragging = false
@@ -373,6 +377,7 @@ proc handleMouse(k: Key) =
       if ok and not b.primary.hasSel: b.setSingle(p)
       focus = fEditor
       openMenu(editorMenu(), x, y + 1)
+      if ok: plugClick(b, p, "right", 1, k.mods)
     return
   if k.mb == 1:
     for (a, e, i) in tabRanges:
@@ -389,6 +394,8 @@ proc handleMouse(k: Key) =
     if bufs.len > 0 and x >= ex + gutterW and x < ex + ew and y >= ey and y < ey + eh and not buf().isWelcome() and
        buf().hex == nil:
       middlePaste(x, y)
+      let (ok, p) = editorPosAt(x, y)
+      if ok: plugClick(buf(), p, "middle", 1, k.mods)
     return
   if k.mb != 0: return
   pressAt = getMonoTime()
@@ -396,6 +403,7 @@ proc handleMouse(k: Key) =
   pressY = y
   pressMoved = false
   pressLeft = true
+  clickIn.buf = -1             # (set again below for a press in the text)
   dragTarget = dtNone          # (a release lost outside the window never leaves a drag behind)
   dndArmed = dtNone
   dndPrevBufId = (if bufs.len > 0: buf().id else: -1)
@@ -521,6 +529,7 @@ proc handleMouse(k: Key) =
   lastClickTime = getMonoTime()
   lastClickX = x
   lastClickY = y
+  clickIn = (b.id, p, clickCount, k.mods)
   if not byKey and (mAlt in k.mods or mCtrl in k.mods):
     if mCtrl in k.mods and clickCount == 1 and not (mAlt in k.mods):
       # Ctrl+click: go to definition, like desktop editors

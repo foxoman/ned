@@ -24,7 +24,7 @@ Made by **Sultan Al Isaiee** ([@foxoman](https://github.com/foxoman)) — [www.f
 
 ## Contents
 
-- [What's new in 6.58.1](#whats-new-in-6581) · [6.58](#whats-new-in-658) · [6.57](CHANGELOG.md#whats-new-in-657) · [6.56.1](CHANGELOG.md#whats-new-in-6561) · [6.56](CHANGELOG.md#whats-new-in-656) · [6.55](CHANGELOG.md#whats-new-in-655) · [6.54](CHANGELOG.md#whats-new-in-654) · [6.53](CHANGELOG.md#whats-new-in-653) · [6.52.1](CHANGELOG.md#whats-new-in-6521) · [6.52](CHANGELOG.md#whats-new-in-652) · [6.51](CHANGELOG.md#whats-new-in-651) · [6.50](CHANGELOG.md#whats-new-in-650) · [6.49](CHANGELOG.md#whats-new-in-649) · [6.48](CHANGELOG.md#whats-new-in-648) · [6.47.1](CHANGELOG.md#whats-new-in-6471) · [6.47](CHANGELOG.md#whats-new-in-647) · [6.46](CHANGELOG.md#whats-new-in-646) · [6.45](CHANGELOG.md#whats-new-in-645) · [6.44](CHANGELOG.md#whats-new-in-644) · [6.43.1](CHANGELOG.md#whats-new-in-6431) · [6.43](CHANGELOG.md#whats-new-in-643) · [6.42.1](CHANGELOG.md#whats-new-in-6421) · [6.42](CHANGELOG.md#whats-new-in-642) · [6.41.1](CHANGELOG.md#whats-new-in-6411) · [6.41](CHANGELOG.md#whats-new-in-641) · [6.40](CHANGELOG.md#whats-new-in-640) · [6.39](CHANGELOG.md#whats-new-in-639) · [6.38](CHANGELOG.md#whats-new-in-638) · [6.37](CHANGELOG.md#whats-new-in-637) · [6.36](CHANGELOG.md#whats-new-in-636) · [6.35](CHANGELOG.md#whats-new-in-635) · [6.34](CHANGELOG.md#whats-new-in-634) · [6.33](CHANGELOG.md#whats-new-in-633) · [6.32](CHANGELOG.md#whats-new-in-632) · [older releases](CHANGELOG.md)
+- [What's new in 6.59](#whats-new-in-659) · [6.58.1](CHANGELOG.md#whats-new-in-6581) · [6.58](CHANGELOG.md#whats-new-in-658) · [6.57](CHANGELOG.md#whats-new-in-657) · [6.56.1](CHANGELOG.md#whats-new-in-6561) · [6.56](CHANGELOG.md#whats-new-in-656) · [6.55](CHANGELOG.md#whats-new-in-655) · [6.54](CHANGELOG.md#whats-new-in-654) · [6.53](CHANGELOG.md#whats-new-in-653) · [6.52.1](CHANGELOG.md#whats-new-in-6521) · [6.52](CHANGELOG.md#whats-new-in-652) · [6.51](CHANGELOG.md#whats-new-in-651) · [6.50](CHANGELOG.md#whats-new-in-650) · [6.49](CHANGELOG.md#whats-new-in-649) · [6.48](CHANGELOG.md#whats-new-in-648) · [6.47.1](CHANGELOG.md#whats-new-in-6471) · [6.47](CHANGELOG.md#whats-new-in-647) · [6.46](CHANGELOG.md#whats-new-in-646) · [6.45](CHANGELOG.md#whats-new-in-645) · [6.44](CHANGELOG.md#whats-new-in-644) · [6.43.1](CHANGELOG.md#whats-new-in-6431) · [6.43](CHANGELOG.md#whats-new-in-643) · [6.42.1](CHANGELOG.md#whats-new-in-6421) · [6.42](CHANGELOG.md#whats-new-in-642) · [6.41.1](CHANGELOG.md#whats-new-in-6411) · [6.41](CHANGELOG.md#whats-new-in-641) · [6.40](CHANGELOG.md#whats-new-in-640) · [6.39](CHANGELOG.md#whats-new-in-639) · [6.38](CHANGELOG.md#whats-new-in-638) · [6.37](CHANGELOG.md#whats-new-in-637) · [6.36](CHANGELOG.md#whats-new-in-636) · [6.35](CHANGELOG.md#whats-new-in-635) · [6.34](CHANGELOG.md#whats-new-in-634) · [6.33](CHANGELOG.md#whats-new-in-633) · [6.32](CHANGELOG.md#whats-new-in-632) · [older releases](CHANGELOG.md)
 - [Features](#features)
 - [Installing](#installing)
 - [First steps](#first-steps)
@@ -33,52 +33,14 @@ Made by **Sultan Al Isaiee** ([@foxoman](https://github.com/foxoman)) — [www.f
 
 ---
 
-## What's new in 6.58.1
+## What's new in 6.59
 
-**Extend the selection with Alt+click or Ctrl+click** ([#14](https://github.com/foxoman/ned/issues/14), from lou15b).
-Konsole, GNOME Terminal, Xfce Terminal and other terminals keep Shift+click for their own selection whatever the
-program asks, on X11 and Wayland alike, and have no setting to hand it over — but they do send Alt and Ctrl with a
-click. `editor.extendClick` set to `alt` makes Alt+click extend the selection as Shift+click does (a cursor is then
-added with Ctrl+Alt+click); set to `ctrl`, Ctrl+click does (go to definition is then Alt+. or F12). It works in the
-text, on the line numbers, in the terminal panel and in the text fields. Shift+click still extends too.
-[Shift+click and your terminal](docs/guide/editing.md#shiftclick-and-your-terminal) now names more terminals and
-what works in each.
-
-**Fixed:** in the terminal panel, Shift+click after a plain click extends the selection from where you clicked; in
-6.58 it did only after a double or triple click.
-
-## What's new in 6.58
-
-**Selecting with the mouse, all of it** ([#14](https://github.com/foxoman/ned/issues/14), from lou15b). A drag
-after a double click selects whole words, after a triple click whole lines; a drag on the line numbers selects
-lines. Shift+click extends the selection by what it began with — characters, words or lines, on the text or the
-line numbers — and each Shift+click after moves the end again. Held at the editor's top or bottom edge, a drag goes
-on scrolling while the pointer stays still, faster the further out, so a selection can be longer than the screen.
-[Selecting with the mouse](docs/guide/editing.md#selecting-with-the-mouse).
-
-**Shift+click in every terminal.** Most terminals keep Shift+click for themselves; ned now asks for it, and xterm
-and Ghostty give it. Everywhere else, and on Termux (which sends no Shift with a tap), **extend mode** does the same:
-Alt+Shift+E, the right-click menu or **Extend** on the touch bar, then a click or a tap extends the selection —
-**EXTEND** in the status bar until Esc or an edit. The right-click menu has *Select to here* (on the line numbers,
-*Select lines to here*), and `editor.rightClick` set to `extend` makes a right click extend, as in xterm and Vim. Which
-terminal does what, and how to change it: [Shift+click and your
-terminal](docs/guide/editing.md#shiftclick-and-your-terminal).
-
-**The middle click pastes what you selected with the mouse.** In the editor and the terminal, where you click. On a
-Linux desktop it is the system's PRIMARY selection, shared with other programs; the clipboard is not touched
-(`editor.primarySelection`).
-
-**The terminal panel and the text fields select the same way.** In the terminal a double click selects a word — a
-path or a URL whole —, a triple click the row, a drag goes on by that, and Shift+click extends; Shift+click selects
-there even while a program uses the mouse (htop, vim), unless it asked for Shift. In the find bar, the palette and
-the other fields a drag after a double click goes by words, and Shift+click extends.
-
-**Vim keys.** What the mouse selects is visual mode — visual-line mode when it went by lines — so `y`, `d`, `c` and
-`>` act on it.
-
-**Fixed.** A fourth quick click inside a selected line started dragging the selection; it is a plain click now.
-
----
+**Plugins hear clicks** ([#15](https://github.com/foxoman/ned/issues/15), from ljoeckel). `onClick` calls a plugin
+when the text of a tab is clicked or tapped, with the line and column, the button, whether it was a double or triple
+click, and the keys held. ned does what the click does first — the cursor goes there — and does not wait for the
+plugin, so clicks stay quick. For a tab of your own whose lines are things to act on: a table from a database, a
+list of results, a to-do list. The cookbook's scratch pad now ticks a `- [ ]` box you click:
+[Events](docs/plugins/README.md#events), [`onClick`](docs/plugins/api.md#onclick).
 
 ## Features
 
@@ -249,7 +211,7 @@ ned
 ```
 
 or, from the project folder: `nimble termux` (ned, with `nedfmt` and `nedls` beside it) — or a ready-made package,
-`pkg install ./ned_6.58.1_aarch64.deb` (ned, nedls, nedfmt; the example plugins in `$PREFIX/share/ned/plugins`):
+`pkg install ./ned_6.59.0_aarch64.deb` (ned, nedls, nedfmt; the example plugins in `$PREFIX/share/ned/plugins`):
 `nimble termuxdeb` makes it on a Linux machine (with zig).
 
 The Nim IDE features need nothing more: the engine is built in, and `nim check` does the rest.

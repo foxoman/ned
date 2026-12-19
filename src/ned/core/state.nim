@@ -378,6 +378,8 @@ var
   extendMode = false                 # clicks and taps act as Shift+click (Alt+Shift+E, the touch bar, the menu)
   extendChange = -1                  # (the text when extend mode began: an edit ends it)
   mouseMods: set[Mod] = {}           # the keys held with the last mouse press (the one-line fields, the terminal)
+  clickIn: tuple[buf: int, pos: Pos, clicks: int, mods: set[Mod]] = (-1, Pos(), 0, {})  # a left press in a tab's
+                                     # text: the plugins hear of it as a click (onClick) when it is let go unmoved
   edgeAt: MonoTime                   # (the last step of the scrolling while a drag holds at an edge)
   edgeAcc = 0.0                      # (… and the part of a row it owes)
   ctxPrev: tuple[ok: bool, anchor, head: Pos]   # the cursor before a right click moved it (Select to here)

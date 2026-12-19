@@ -34,6 +34,12 @@ command "API: its data":
 onSave("*.txt") do (ev: Event):
   log("saved " & ev.path & " (" & ev.lang & ")")
 
+onClick("*.csv") do (c: Click):
+  var held = ""
+  for k in c.keys: held.add "+" & k
+  log("click " & c.button & " x" & $c.clicks & " at " & $c.pos.line & ":" & $c.pos.col & held & " in " & c.path &
+      " (" & c.lang & ", tab " & $c.buf.id & ")")
+
 onBeforeSave("*.txt") do (ev: Event):
   let b = ev.buf
   let t = b.text

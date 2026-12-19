@@ -920,7 +920,8 @@ proc plugEagerHost(h: PlugHost): bool =
   for r in h.regs:
     if r.kind in ["timer", "textObject", "completion", "hover", "symbols", "codeActions", "view"] or
        (r.kind == "formatter" and r.cb >= 0): return true
-    if r.kind == "event" and r.data{"event"}.getStr in ["startup", "open", "change", "beforeSave", "keys", "jobDone"]:
+    if r.kind == "event" and r.data{"event"}.getStr in ["startup", "open", "change", "beforeSave", "keys", "jobDone",
+                                                       "click"]:
       return true
   false
 
@@ -1458,6 +1459,24 @@ proc plugAnswer(h: PlugHost, id: int, v: JsonNode, err = "") =
 proc jPos(p: Pos): JsonNode = %*{"line": p.line, "col": p.col}
 # a position from the plugins' JSON
 proc posOf(j: JsonNode): Pos = Pos(line: j{"line"}.getInt, col: j{"col"}.getInt)
+
+proc plugClick(b: Buffer, p: Pos, button: string, clicks: int, mods: set[Mod]) =
+  ## (6.59) a click (or a tap) in a tab's text: the plugins that asked (onClick) and whose pattern fits the tab are told
+  ## where, with which button ("left", "middle", "right"), how many times (a double click: 2) and with which keys held —
+  ## after ned has done what the click does (the cursor there, the menu); ned does not wait for them
+  if plugEvts.len == 0 or b == nil: return
+  var held: seq[string]
+  if mShift in mods: held.add "shift"
+  if mCtrl in mods: held.add "ctrl"
+  if mAlt in mods: held.add "alt"
+  for (ev, pat, key) in plugEvts:
+    if ev == "click" and plugMatches(pat, b):
+      var a = plugEventArgs(b)
+      a["pos"] = jPos(p)
+      a["button"] = %button
+      a["clicks"] = %clicks
+      a["keys"] = %held
+      plugInvoke(key, a)
 
 proc plugSetting(plugin, key: string): JsonNode =
   ## plugins.<plugin>.<key> — flat, or {"plugins.<plugin>": {key: …}}, or {"plugins": {"<plugin>": {key: …}}}

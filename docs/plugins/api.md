@@ -1239,6 +1239,37 @@ onJobDone do (job: JobEnd):
   if job.seconds > 30: toast(job.title & (if job.code == 0: " passed" else: " failed"))
 ```
 
+#### type `Click`
+
+```nim
+type Click = object
+```
+
+(6.59) A click in a tab's text, as `onClick` gives it: the tab, where, the button, how many clicks and the keys held. ned has already done what the click does — the cursor is there, a right click's menu is open.
+
+| field | type | |
+|---|---|---|
+| `buf` | `Buf` | the tab clicked |
+| `path, lang` | `string` | its path ("" for a tab that is not a file) and its language id |
+| `pos` | `Pos` | where in the text: line and column, from 0 |
+| `button` | `string` | "left", "middle" or "right" (a press and hold, on a touch screen: "right") |
+| `clicks` | `int` | 1; 2 for a double click and 3 for a triple one (the left button) |
+| `keys` | `seq[string]` | the keys held: "shift", "ctrl", "alt" (none from a tap: Termux sends none) |
+
+#### `onClick`
+
+```nim
+template onClick(pattern: string, cb: proc(c: Click))
+```
+
+(6.59) Calls `cb` when the text of a tab matching `pattern` is clicked or tapped (a drag is not a click): with where, the button, how many clicks (a double click: 2) and the keys held. ned does what the click does first and does not wait. The line numbers are not the text. For a tab of yours (`newTab`) whose lines are things to act on: a row of a table, a result, an entry of a list. A plugin with this event starts with ned.
+
+```nim
+onClick("*") do (c: Click):
+  if c.buf == results and c.button == "left" and c.clicks == 2:
+    openRow(c.buf.line(c.pos.line))
+```
+
 #### `autocmd`
 
 ```nim

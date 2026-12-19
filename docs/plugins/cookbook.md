@@ -1469,15 +1469,17 @@ discard every(500) do ():
 ## 18. A tab of the plugin's own
 
 `scratch` is a scratch pad in a tab that is not a file: Ctrl+S keeps it in the plugin's data folder, and
-Alt+Enter (Enter in vim's normal mode) ticks or unticks a `- [ ]` line — keys that only the pad has.
+Alt+Enter (Enter in vim's normal mode) ticks or unticks a `- [ ]` line — keys that only the pad has. A click on a
+line's box does the same (`onClick`, 6.59): ned has put the cursor there, and the plugin hears where it was.
 
 <!-- file: own_tab.nims -->
 ```nim
 ## scratch — a tab of the plugin's own: a scratch pad that is not a file. Ctrl+S keeps it in the plugin's data
-## folder (onSaveTab), Alt+Enter (or Enter in vim) ticks a "- [ ]" line — keys only in that tab
+## folder (onSaveTab), Alt+Enter (or Enter in vim) ticks a "- [ ]" line — keys only in that tab — and so does a
+## click on its box (onClick)
 import nedplugin
 
-requiresNed(">= 6.31")
+requiresNed(">= 6.59")
 
 const Title = "Scratch"
 
@@ -1510,6 +1512,10 @@ onSaveTab("scratch") do (ev: Event):          # Ctrl+S (or :w) in the pad: no fi
 
 keyIn("scratch", "alt+enter", "tick or untick the line") do (b: Buf):
   tick(b)
+
+onClick("lang:scratch") do (c: Click):        # a click on a line's "[ ]": the cursor is there already
+  let k = c.buf.line(c.pos.line).find("- [")
+  if c.button == "left" and c.clicks == 1 and k >= 0 and c.pos.col in k + 2 .. k + 4: tick(c.buf)
 
 nmapIn("scratch", "<CR>", "tick or untick the line") do (count: int):
   tick(current())
