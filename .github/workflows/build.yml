@@ -38,7 +38,10 @@ jobs:
           # the formatter and the language server on their own
           o=${{ matrix.out }}
           nim c -d:release --opt:speed -d:strip --hints:off ${{ matrix.lto }} --cc:${{ matrix.cc }} -o:nedfmt-${o#ned-} src/nedfmt.nim
-          nim c -d:release --opt:speed -d:strip --hints:off ${{ matrix.lto }} --cc:${{ matrix.cc }} -o:nedls-${o#ned-} src/nedls.nim
+          # (nedls without link-time optimisation under gcc: with Nim 2.4.4 that build crashed in the language server's
+          #  tests on GitHub's runner — and nowhere else, ASan and UBSan clean; no release is built with it)
+          l="${{ matrix.lto }}"; [ "${{ matrix.cc }}" = gcc ] && l=""
+          nim c -d:release --opt:speed -d:strip --hints:off $l --cc:${{ matrix.cc }} -o:nedls-${o#ned-} src/nedls.nim
       - name: Command-line checks
         run: |
           o=${{ matrix.out }}
@@ -63,7 +66,12 @@ jobs:
         run: python3 tests/perf/rounds.py ./${{ matrix.out }}
       - name: The language server's tests (every feature, then 2000 random edits)
         if: matrix.name == 'linux-x86_64'
-        run: python3 tests/lsp/tnedls.py ./nedls-${{ matrix.name }}
+        env:
+          NEDLS_TEST_LOG: ${{ runner.temp }}/nedls-stderr.log
+        # (when it fails, nedls's own last words: a crash says what and where)
+        run: |
+          python3 tests/lsp/tnedls.py ./nedls-${{ matrix.name }} && exit 0
+          echo "── the end of nedls's own messages ──"; tail -80 "$NEDLS_TEST_LOG" 2>/dev/null; exit 1
 
   cross:
     # binaries for the machines GitHub has no free runner for: built here, run by you
