@@ -218,6 +218,12 @@ GitHub's checks and Termux use the newest Nim; test a change that reads what Nim
   with 2.2.4 too before a release, not only with the newest 2.2.
 - **NIF**: an array type is `array[0..1, T]` (ned shows `array[2, T]`), a name a template made is declared on the
   template's line.
+- **gcc 14+ with link-time optimisation (2.4.4)**: Nim 2.4.4 returns more tuples and tables through a pointer (its
+  commit 5fe888a), and gcc 14 and newer, merging identical functions (ICF) across the program, then optimised callers
+  on another function's behalf: a table read back after a call came out empty and nedls crashed at the first edit.
+  Only GitHub's runner showed it (Ubuntu 26.04: a newer gcc than here); ASan, UBSan and valgrind saw nothing. `-d:lto`
+  turns ICF off for gcc (`-fno-ipa-icf`, the `.nims` files). To try a gcc that is not the default: `--gcc.exe:gcc-14
+  --gcc.linkerexe:gcc-14`.
 
 ### Never `pkill -f` a pattern that matches your own shell
 
