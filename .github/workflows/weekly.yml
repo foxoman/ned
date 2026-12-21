@@ -130,7 +130,9 @@ jobs:
           cd ~/.local/nimony
           git submodule update --init --depth 1
           nim c --hints:off -d:release src/hastur/hastur.nim
-          for t in nifler nimony lengc niflink nifmake pnak nifler2; do ./bin/hastur build $t; done
+          # (every tool, as nimony's own CI builds them: a list of ours fell behind when nifler2 came to be built by
+          #  nimony's native back end, arkham and nifasm)
+          ./bin/hastur --release build all
           printf 'import std/syncio\necho 1 + 1\n' > /tmp/probe.nim && ./bin/nimony check /tmp/probe.nim
           echo "$HOME/.local/nimony/bin" >> "$GITHUB_PATH"
           git log -1 --format='nimony at %h, %cs: %s'
