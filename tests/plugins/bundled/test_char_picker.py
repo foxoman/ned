@@ -51,6 +51,9 @@ def run(factory, tag):
           "❤  heavy black heart — red heart" in items and "  nf-pl-left_hard_divider — Powerline: solid " +
           "triangle pointing right" in items and "⬚  zero width space — zwsp" in items and
           "\U000f01a5  nf-md-crown — crown (Nim's, in starship)" in items, [i for i in items if "heart" in i][:3])
+    nano = "\u04fe  cyrillic capital letter ha with stroke — Nano (XNO)"
+    check(tag + "… the Nano (XNO) sign among the symbols, with its everyday name",
+          nano in items and dets[items.index(nano)] == "U+04FE · symbols", [i for i in items if "XNO" in i])
     check(tag + "… not ASCII (only named under the cursor)", not any(i.startswith("A  ") for i in items), "")
     # choose one: inserted at the cursor, the cursor after it
     h.answers["pick"] = items.index("→  rightwards arrow — right arrow, ->")

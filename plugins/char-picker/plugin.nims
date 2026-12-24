@@ -537,6 +537,7 @@ FEFF zero width no-break space | BOM, byte order mark
 2721 star of david
 271D latin cross
 2626 orthodox cross
+04FE cyrillic capital letter ha with stroke | Nano (XNO)
 2460 circled digit one
 2461 circled digit two
 2462 circled digit three
