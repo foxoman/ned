@@ -391,7 +391,9 @@ the Coder Nerd Font Mono, at twice the size, framed, in 256 colours. The font is
 [`.github/workflows/weekly.yml`](../../.github/workflows/weekly.yml), every Monday (and by hand): the fuzzer on a
 build with AddressSanitizer — see [The fuzzer](#the-fuzzer) —; every reader and formatter fed broken text
 (`tests/fuzz/parsers.nim`) for 150 seconds each under AddressSanitizer and UBSan, with a new seed each week (the
-date), the inputs that crash one uploaded; and nimony built from its main branch, with ned's Nim 3 tests
+date), the inputs that crash one uploaded; and nimony built from its main branch — by the list of tools *Nim 3:
+install or update nimony* builds (`NimonyTools` in `src/ned/nim/commands.nim`), so this job fails when nimony needs
+one more and that command would stop too —, with ned's Nim 3 tests
 (`t_612_nim3`, `t_627_nim3_contracts`, `t_628_hastur_tests`, `t_637_nim3_typing`) run against it: what changed in
 Nim 3 that ned must follow shows there first. And (6.53) the real agents ned offers — Claude Agent, Codex, Gemini
 CLI, Copilot, as npm has them that week — each started in ned's sandbox for agents (`ned --sandbox-agent`) in an

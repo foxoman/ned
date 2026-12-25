@@ -66,3 +66,22 @@
   you trust its folder. See [Plugins](../plugins/README.md).
 - **Something crashed** — start ned again and restore the offered edits; please report the stack trace it
   printed.
+
+## A warning you do not want
+
+ned's own checks each have a name, shown after the problem: `ned(html-link)` is the check of an HTML page's links.
+**Alt+Enter** on the line offers *Turn off html-link for this project* and *Turn off html-link in every project*. By
+hand:
+
+- **for one folder and those below it** — a file `.ned/lint.json` in it. It turns a rule off, or leaves files out of
+  all of ned's own checks:
+
+  ```json
+  {"rules": {"html-link": "off"}, "exclude": ["saved-pages/"]}
+  ```
+
+  The nearest one above a file counts; the search stops at the top of a git repository.
+- **in every project** — the setting `lint.rules`: `"lint.rules": {"html-link": "off"}`. A project's `.ned/lint.json`
+  goes before it.
+
+`ned --lint --rules` lists every rule. More: [Rules per project](nim.md#lint-the-engines-checks-from-the-command-line-and-in-ci).

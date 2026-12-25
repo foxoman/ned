@@ -2658,11 +2658,13 @@ func nedRuleSev*(rule: string): int =
 
 type LintCfg = object
   dir: string                          # the folder the .ned/ is in ("": no .ned/lint.json)
-  sev: Table[string, int]              # rule → severity (0: off)
+  sev: Table[string, int]              # rule → severity (0: off): yours (lint.rules), then the project's over them
   exclude: seq[string]                 # globs, from that folder (EditorConfig's: * ** ? [ab] {a,b})
   problems: seq[string]                # what in the file could not be used (ned --lint says)
 
-var lintCfgCache: Table[string, (string, LintCfg)]     # lint.json → (its stamp, what it says)
+var
+  lintCfgCache: Table[string, (string, LintCfg)]       # lint.json → (its stamp and lint.rules, what they say)
+  lintUserMemo: (string, LintCfg)                      # lint.rules as text → what it says
 
 func lintSevOfName(name: string): int =
   ## "error" 1 · "warning" 2 · "info" 3 · "hint" 4 · "off" 0 · else -1
@@ -2685,24 +2687,44 @@ proc lintCfgFile(path: string): string =
     d = up
   ""
 
+func nedRuleKnown*(rule: string): bool =
+  ## is it one of NedRules (a rule lint.rules and .ned/lint.json can set)?
+  for (r, _, _) in NedRules:
+    if r == rule: return true
+  false
+
+proc lintRulesInto(rules: JsonNode, cfg: var LintCfg) =
+  ## a {"rule": "off" | "hint" | "info" | "warning" | "error" | true | false} object laid over the rules cfg has (true:
+  ## the rule's own severity); what is no rule or no severity goes to its problems
+  if rules == nil or rules.kind != JObject: return
+  for k, v in rules:
+    let sv = if v.kind == JString: lintSevOfName(v.getStr)
+             elif v.kind == JBool: (if v.getBool: nedRuleSev(k) else: 0)
+             else: -1
+    if not nedRuleKnown(k): cfg.problems.add "unknown rule \"" & k & "\""
+    elif sv == -1: cfg.problems.add "\"" & k & "\": off, error, warning, info or hint"
+    else: cfg.sev[k] = sv
+
+proc lintUserCfg*(): LintCfg =
+  ## the rules of your settings (lint.rules), in force in every project
+  if lintUserMemo[0] != cfgLintSig:
+    lintUserMemo = (cfgLintSig, LintCfg())
+    lintRulesInto(cfgLintRules, lintUserMemo[1])
+  lintUserMemo[1]
+
 proc lintCfgFor*(path: string): LintCfg =
-  ## the rule settings a file is checked with (.ned/lint.json; none: every rule at its own severity)
+  ## the rule settings a file is checked with: yours (lint.rules), and over them the nearest .ned/lint.json's (neither:
+  ## every rule at its own severity)
+  result = lintUserCfg()
+  result.problems.setLen(0)                            # (ned --lint says those once, not for each file)
   let f = lintCfgFile(path)
   if f.len == 0: return
-  let st = nxStamp(f)
+  let st = nxStamp(f) & "|" & cfgLintSig
   if f in lintCfgCache and lintCfgCache[f][0] == st: return lintCfgCache[f][1]
   result.dir = parentDir(parentDir(f))
-  var known: HashSet[string]
-  for (r, _, _) in NedRules: known.incl r
   try:
     let j = parseJson(readFile(f))
-    let rules = j{"rules"}
-    if rules != nil and rules.kind == JObject:
-      for k, v in rules:
-        let sv = if v.kind == JString: lintSevOfName(v.getStr) elif v.kind == JBool: (if v.getBool: -2 else: 0) else: -1
-        if k notin known: result.problems.add "unknown rule \"" & k & "\""
-        elif sv == -1: result.problems.add "\"" & k & "\": off, error, warning, info or hint"
-        elif sv != -2: result.sev[k] = sv
+    lintRulesInto(j{"rules"}, result)
     let ex = j{"exclude"}
     if ex != nil and ex.kind == JArray:
       for x in ex:

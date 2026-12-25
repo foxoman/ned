@@ -1159,6 +1159,17 @@ def run_langs(nedls, log):
         check("6.27 HTML: a link to a file not beside the page, an attribute's typo",
               any("gone.html" in m for m in msgs) and any("'class'?" in m for m in msgs) and
               not any("#intro" in m for m in msgs), msgs)
+        link = [d for d in ds if "gone.html" in d["message"]]
+        off = named(code_actions(c, P("site.html"), link[0]["range"]), "Turn off html-link for this project") if link else None
+        cmd = (off or {}).get("command") or {}
+        check("6.60 HTML: a code action turns the rule off for the project — a command nedls runs",
+              cmd.get("command") == "nedls.lintRuleOff", off)
+        if cmd:
+            r = c.request("workspace/executeCommand", {"command": cmd["command"], "arguments": cmd["arguments"]})
+            ds = c.wait_diagnostics(uri(P("site.html")), lambda ds: not any("gone.html" in d["message"] for d in ds),
+                                    timeout=20)
+            check("6.60 HTML: … the link's problem goes, the attribute's stays", r and "error" not in r and ds and
+                  any("'class'?" in d["message"] for d in ds), (r, ds))
         ds = c.wait_diagnostics(uri(P("vars.css")), lambda ds: len(ds) >= 1, timeout=20) or []
         check("6.27 CSS: var() of a custom property the sheet does not set — a typo",
               any("--primary" in d["message"] for d in ds), [d["message"] for d in ds])

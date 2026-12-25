@@ -2,6 +2,20 @@
 # refactorings the cursor's word allows, and the actions that silence a lint rule on a line or for the project.
 proc lintIgnoreLineAct(id, line: int, rule: string): Action
 proc lintRuleOffAct(path, rule: string): Action
+proc lintRuleOffEverywhereAct(path, rule: string): Action
+
+proc lintRuleFixes(b: Buffer, ds: seq[Diag]): seq[(string, string, Action)] =
+  ## what silences the rules of ned's own problems `ds`, in any language: on the line (Nim, whose comments `# ned:
+  ## ignore` is), for the project (.ned/lint.json), in every project (lint.rules in your settings)
+  var rules: HashSet[string]
+  for d in ds:
+    if d.src != "ned" or d.rule in rules or not nedRuleKnown(d.rule): continue
+    rules.incl d.rule
+    if b.lang.mode == lmNim:
+      result.add act("Silence " & d.rule & " on this line", "# ned: ignore[" & d.rule & "]",
+                     lintIgnoreLineAct(b.id, d.line, d.rule))
+    result.add act("Turn off " & d.rule & " for this project", ".ned/lint.json", lintRuleOffAct(b.path, d.rule))
+    result.add act("Turn off " & d.rule & " in every project", "lint.rules", lintRuleOffEverywhereAct(b.path, d.rule))
 
 proc nimProblemFixes(b: Buffer, ds: seq[Diag]): seq[(string, string, Action)] =
   ## the fixes for the compiler's problems `ds` (on one line of a Nim file): each one's own fixes, "all of this kind
@@ -53,14 +67,7 @@ proc nimProblemFixes(b: Buffer, ds: seq[Diag]): seq[(string, string, Action)] =
           result.add act("Import " & md, "this project's module exports " & name, importAct(b.id, md))
     elif "imported and not used" in m:
       result.add act("Remove unused import " & name, "", removeImportAct(b.id, name))
-  # (ned's own checks: silence the rule on this line, or for the project — .ned/lint.json)
-  var rules: HashSet[string]
-  for d in ds:
-    if d.src == "ned" and d.rule.len > 0 and d.rule notin rules:
-      rules.incl d.rule
-      result.add act("Silence " & d.rule & " on this line", "# ned: ignore[" & d.rule & "]",
-                     lintIgnoreLineAct(b.id, d.line, d.rule))
-      result.add act("Turn off " & d.rule & " for this project", ".ned/lint.json", lintRuleOffAct(b.path, d.rule))
+  result.add lintRuleFixes(b, ds)
 
 proc lintIgnoreLineAct(id, line: int, rule: string): Action =
   ## `# ned: ignore[rule]` at the end of the line (added to one that is there)
@@ -78,15 +85,27 @@ proc lintIgnoreLineAct(id, line: int, rule: string): Action =
     b.endEdit()
     info("Silenced " & rule & " on this line")
 
+proc lintProjectDir(path: string): string =
+  ## the folder a new .ned/lint.json for a file goes in, one its rules are looked for in: the .nimble's, else the
+  ## repository's top or the open folder, whichever comes first above the file — else the file's own folder (the open
+  ## folder for a tab without a file)
+  if path.len == 0: return rootDir
+  let nb = findNimbleFile(parentDir(path))
+  if nb.len > 0: return parentDir(nb)
+  var d = parentDir(path)
+  while d.len > 1:
+    if d == rootDir or dirExists(d / ".git"): return d
+    let up = parentDir(d)
+    if up == d: break
+    d = up
+  parentDir(path)
+
 proc lintRuleOffAct(path, rule: string): Action =
-  ## the rule off in the project's .ned/lint.json (made when there is none, beside the .nimble or at the top)
+  ## the rule off in the project's .ned/lint.json (made when there is none: lintProjectDir)
   result = proc() =
     if quickFixDryRun: return                          # (it writes the file itself: not an edit nedls can send)
     var f = lintCfgFile(path)
-    if f.len == 0:
-      let nb = findNimbleFile(parentDir(path))
-      let top = if nb.len > 0: parentDir(nb) elif rootDir.len > 0: rootDir else: parentDir(path)
-      f = top / ".ned" / "lint.json"
+    if f.len == 0: f = lintProjectDir(path) / ".ned" / "lint.json"
     var j = newJObject()
     if fileExists(f):
       try: j = parseJson(readFile(f))
@@ -101,9 +120,22 @@ proc lintRuleOffAct(path, rule: string): Action =
     except CatchableError as e:
       error("Could not write " & f & ": " & e.msg)
       return
-    for b in bufs: b.lastChange = -1                    # (checked again)
-    typoAt.clear()
+    lintRecheck()
     info(rule & " is off in " & relPath(f) & " — set it to \"warning\", \"hint\" … there to have it back")
+
+proc lintRuleOffEverywhereAct(path, rule: string): Action =
+  ## the rule off in your settings (lint.rules), for every project — said when this one's .ned/lint.json has it on
+  result = proc() =
+    if quickFixDryRun: return                          # (it writes your settings: not an edit nedls can send)
+    var rules = newJObject()
+    let mine = settingsUser.getOrDefault("lint.rules")
+    if mine != nil and mine.kind == JObject: rules = mine.copy
+    rules[rule] = %"off"
+    setSetting("lint.rules", rules)
+    if lintCfgFor(path).sev.getOrDefault(rule, 1) == 0:
+      info(trf("$1 is off in every project — lint.rules in the settings has it", rule))
+    else:
+      warn(trf("$1 is off in every project but this one: its .ned/lint.json sets it", rule))
 
 proc nimRefactors(b: Buffer, lsp = false): seq[(string, string, Action)] =
   ## the refactorings ned offers at the cursor (and selection) in the quick-fix list. lsp: only those that are an
@@ -230,6 +262,7 @@ proc localFixes(b: Buffer): seq[(string, string, Action)] =
   result.add nimRefactors(b)
   let diagStart = result.len
   if b.lang.mode == lmNim: result.add nimProblemFixes(b, ds)
+  else: result.add lintRuleFixes(b, ds)
   if result.len > diagStart and diagStart > refStart:
     # (the fixes for the problem on this line before the refactorings the cursor's word allows)
     result = result[0 ..< refStart] & result[diagStart .. ^1] & result[refStart ..< diagStart]

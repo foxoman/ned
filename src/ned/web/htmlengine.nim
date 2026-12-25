@@ -3,6 +3,7 @@
 ##    element, one never closed, an id twice, an element that does not exist) ──
 
 import std/[strutils, sets, tables]
+from std/os import splitFile
 import webdata, webcommon
 
 type
@@ -490,11 +491,31 @@ proc htmlChecks*(lines: openArray[string], fragment = false): seq[WebDiag] =
                                msg: "<" & t.name & "> has no attribute '" & n & "' — '" & near & "'?")
   sortDiags(result)
 
+proc htmlSavedCopy(lines: openArray[string]): bool =
+  ## a browser's copy of a page from the web: `<!-- saved from url=(0024)https://…` near its top
+  for i in 0 ..< min(lines.len, 20):
+    let k = lines[i].find("saved from url=(")
+    if k >= 0 and lines[i].find(")http", k) > 0: return true
+  false
+
 proc htmlLocalRefs*(lines: openArray[string]): seq[(int, int, int, string)] =
   ## the page's links to files beside it: href and src values that are relative paths — (line, col, end col, the
-  ## path without its ?query and #part)
-  for t in htmlTags(lines):
-    if t.closing: continue
+  ## path without its ?query and #part, after the page's <base href> when that is a folder). None in a page whose
+  ## links are to a server's pages: a <base href> to a site or a site's root, a browser's saved copy. An <a> (or
+  ## <area>) to a path without an extension (`6/input`) is left out: a server's address, as a rule
+  let tags = htmlTags(lines)
+  if htmlSavedCopy(lines): return
+  var base = ""
+  block firstBase:
+    for t in tags:
+      if t.closing or t.name != "base": continue
+      for (n, v, _, _) in t.attrs:
+        if n != "href": continue
+        if v.len > 0 and (v[0] in {'/', '{', '$', '<'} or ':' in v or "{{" in v): return
+        base = v[0 .. v.rfind('/')]                    # (its folder: "docs/index.html" is docs/)
+        break firstBase
+  for t in tags:
+    if t.closing or t.name == "base": continue
     for (n, v, al, ac) in t.attrs:
       if n notin ["href", "src"] or v.len == 0: continue
       if v[0] in {'#', '/', '{', '$', '<', '?'} or "://" in v or ':' in v.split('/')[0] or "{{" in v or
@@ -505,8 +526,9 @@ proc htmlLocalRefs*(lines: openArray[string]): seq[(int, int, int, string)] =
         let k = path.find(c)
         if k >= 0: path = path[0 ..< k]
       if path.len == 0 or path.strip != path: continue
+      if t.name in ["a", "area"] and splitFile(path).ext.len == 0: continue
       let vc = max(ac, lines[al].find(v, ac))
-      result.add (al, vc, vc + v.len, path)
+      result.add (al, vc, vc + v.len, base & path)
 
 proc htmlClassesAndIds*(lines: openArray[string]): (seq[string], seq[string]) =
   ## the class names and ids a document's elements have

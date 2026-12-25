@@ -27,8 +27,9 @@ proc lintUsage(prog: string): string =
   "  --install-hook        a git pre-commit hook that runs " & prog & " --staged (--force replaces your own)\n" &
   "  -q, --quiet           no summary line\n" &
   "  -h, --help            this text\n\n" &
-  "Settings that apply: nim.engineChecks, nim.engineHints, nim.minVersion (yours and the project's .ned/settings.json).\n" &
-  "Rules: .ned/lint.json — {\"rules\": {\"var-let\": \"off\", \"deprecated\": \"error\"}, \"exclude\": [\"generated/\"]};\n" &
+  "Settings that apply: nim.engineChecks, nim.engineHints, nim.minVersion, lint.rules (yours and the project's\n" &
+  ".ned/settings.json).\n" &
+  "Rules: .ned/lint.json, over lint.rules — {\"rules\": {\"var-let\": \"off\", \"deprecated\": \"error\"}, \"exclude\": [\"generated/\"]};\n" &
   "a line: # ned: ignore  ·  # ned: ignore[var-let]  ·  # ned: ignore-next-line[…]  ·  # ned: ignore-file[…]\n" &
   "Exit status: 0 nothing at --fail-on, 1 found, 2 a usage error.\n"
 
@@ -313,6 +314,7 @@ proc lintMain(args: seq[string], prog = "ned --lint"): int =
   var counts, all: array[5, int]             # (shown; found at all — what --fail-on counts)
   var fixedProblems, fixedFiles = 0
   var cfgProblems: seq[string]
+  for pr in lintUserCfg().problems: cfgProblems.add "lint.rules in the settings: " & pr
   var bufsByPath: Table[string, Buffer]
   for (path, given) in files:
     var text = given

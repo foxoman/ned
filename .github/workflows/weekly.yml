@@ -130,9 +130,11 @@ jobs:
           cd ~/.local/nimony
           git submodule update --init --depth 1
           nim c --hints:off -d:release src/hastur/hastur.nim
-          # (every tool, as nimony's own CI builds them: a list of ours fell behind when nifler2 came to be built by
-          #  nimony's native back end, arkham and nifasm)
-          ./bin/hastur --release build all
+          # (the tools ned's own "Nim 3: install or update nimony" builds, read from its source: when nimony comes to
+          #  need another one, as arkham and nifasm in December 2026, that command is broken too, and this job says so)
+          tools=$(sed -n 's/^const NimonyTools = \[\(.*\)\]$/\1/p' "$GITHUB_WORKSPACE/src/ned/nim/commands.nim" | tr -d '",')
+          test -n "$tools"
+          for t in $tools; do echo "== $t"; ./bin/hastur build "$t"; done
           printf 'import std/syncio\necho 1 + 1\n' > /tmp/probe.nim && ./bin/nimony check /tmp/probe.nim
           echo "$HOME/.local/nimony/bin" >> "$GITHUB_PATH"
           git log -1 --format='nimony at %h, %cs: %s'

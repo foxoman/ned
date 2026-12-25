@@ -128,6 +128,7 @@ proc saveBuffer(b: Buffer, path = "", force = false): bool =
     reloadSettings()
     info("Settings applied")
     keysCheckAtStart()
+  if b.path.replace('\\', '/').endsWith("/.ned/lint.json"): lintRecheck()
   if b.path.startsWith(themesDir() & "/"): reloadThemes()     # your theme file: see it at once
   if extractFilename(b.path) == ".editorconfig":
     refreshEditorConfig()

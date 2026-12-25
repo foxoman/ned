@@ -1,6 +1,15 @@
 # ned changelog
 
-The newest release is described in the [README](README.md#whats-new-in-659). Older releases:
+The newest release is described in the [README](README.md#whats-new-in-660). Older releases:
+
+## What's new in 6.59
+
+**Plugins hear clicks** ([#15](https://github.com/foxoman/ned/issues/15), from ljoeckel). `onClick` calls a plugin
+when the text of a tab is clicked or tapped, with the line and column, the button, whether it was a double or triple
+click, and the keys held. ned does what the click does first — the cursor goes there — and does not wait for the
+plugin, so clicks stay quick. For a tab of your own whose lines are things to act on: a table from a database, a
+list of results, a to-do list. The cookbook's scratch pad now ticks a `- [ ]` box you click:
+[Events](docs/plugins/README.md#events), [`onClick`](docs/plugins/api.md#onclick).
 
 ## What's new in 6.58.1
 

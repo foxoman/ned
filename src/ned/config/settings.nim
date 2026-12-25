@@ -761,6 +761,10 @@ proc initSettingDefs() =
        "closing tag that closes the wrong element, a table no CREATE TABLE makes, a query given more values than its " &
        "`?`), in their files and in Nim strings: auto = when no language server does it · on · off",
        @["auto", "on", "off"])
+  defS("Languages", "lint.rules", newJObject(), "ned's own checks turned off, or made more or less serious, in " &
+       "every project, by rule: {\"html-link\": \"off\", \"var-let\": \"error\"} — off, hint, info, warning or error " &
+       "(ned --lint --rules lists them all). Alt+Enter on a problem adds its rule here; a project's " &
+       ".ned/lint.json goes before it")
   defS("Plugins", "plugins.enabled", %true, "Run your plugins (~/.config/ned/plugins/<name>/plugin.nims) and, in a " &
        "folder you trust, the project's (.ned/plugins/<name>) — NimScript, all in one `nim e` process; a folder " &
        "with a plugin.nim is a plugin in full Nim, compiled into a program of its own (Plugins dock)")
@@ -1416,6 +1420,10 @@ proc applySettings() =
     if cmds.len > 0: cfgLspAlso[k] = cmds
   cfgLspLinters = sBool("lsp.linters")
   cfgWebEngine = sStr("web.engine")
+  if $sval("lint.rules") != cfgLintSig:
+    cfgLintRules = sval("lint.rules")
+    cfgLintSig = $cfgLintRules
+    lintRecheck()
   cfgPickerPreview = sBool("editor.pickerPreview")
   cfgFormatOnType = sBool("editor.formatOnType")
   cfgUserFmt.clear()

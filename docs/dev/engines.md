@@ -130,7 +130,9 @@ The editor's side is [`web/webui.nim`](../../src/ned/web/webui.nim) (`web.engine
 language server does the job): completion, hover, definition, references, rename, and the checks after a pause
 (`webChecksPump`), in `.css`, `.html`, `.sql`, `.js`, `.json` files and where those languages are embedded (an HTML
 `<style>` or `<script>`, Nim strings). The JSON schema of ned's settings file is made from the settings'
-definitions. Tests: `tests/unit/tweb.nim`, `twebdata.nim`, `tjs.nim`, `tjson.nim`, `twebfuzz.nim`.
+definitions. Each check has a rule (`NedRules` in `nim/enginechecks.nim`); `lintApply` leaves out what `lint.rules` and
+the nearest `.ned/lint.json` turn off (`lintCfgFor`), and `lintRecheck` goes over the open files when either changes.
+Tests: `tests/unit/tweb.nim`, `twebdata.nim`, `tjs.nim`, `tjson.nim`, `twebfuzz.nim`.
 
 ## nedls
 

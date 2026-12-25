@@ -149,6 +149,7 @@ proc jobChunk(j: Job, chunk: string) =
   ## complete line to the reader for the job's kind — `addRunLine`, `searchLine` or `aiLine`; the unfinished last line
   ## waits in `j.partial` for the next chunk
   if j.kind notin {jkSearch, jkAi} and j.output.len < 8_000_000: j.output.add chunk
+  if j == nimonyJob and "[nimony " in chunk: needRender = true     # (its next step: the status bar shows it)
   if j.kind == jkAi:
     let data = j.partial & chunk
     let parts = data.split('\n')

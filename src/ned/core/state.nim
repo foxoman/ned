@@ -197,6 +197,8 @@ var
   cfgAiTrimOld = true
   cfgPickerPreview = true             # editor.pickerPreview: the file, symbol or buffer beside the picker's list
   cfgWebEngine = "auto"                # web.engine: ned's own CSS, HTML, SQL — auto (no language server) · on · off
+  cfgLintRules = newJObject()          # lint.rules: rule → "off", "hint" … in every project (lintCfgFor)
+  cfgLintSig = "{}"                    # … as text: what the open files were last checked with
   cfgFolding = true
   cfgVim = false
   cfgKeymap = "default"        # editor.keymap: default · vim · emacs · helix

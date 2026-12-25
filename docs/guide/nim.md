@@ -556,10 +556,15 @@ app.nimble*); the two that need the whole project, in `ned --lint` of the projec
 ```
 
 Each rule is `off`, `hint`, `info`, `warning` or `error`, in the editor, nedls and `ned --lint` alike (a file's
-nearest `.ned/lint.json` counts). A line is silenced with `# ned: ignore` (every
-rule) or `# ned: ignore[var-let, unused-param]`, the next one with `# ned: ignore-next-line[…]`, a whole file with
-`# ned: ignore-file[…]` near its top. Alt+Enter on a problem offers both: *Silence var-let on this line* and *Turn
-off var-let for this project*. nedls gives each problem its rule as the diagnostic's `code`.
+nearest `.ned/lint.json` counts). For every project of yours, the setting `lint.rules` takes the same:
+`"lint.rules": {"unused-param": "off"}` — what a project's `.ned/lint.json` says of a rule goes before it (`true`:
+the rule's own severity). On a build server only the project's file counts: your settings are not there.
+
+A line of Nim is silenced with `# ned: ignore` (every rule) or `# ned: ignore[var-let, unused-param]`, the next one
+with `# ned: ignore-next-line[…]`, a whole file with `# ned: ignore-file[…]` near its top. Alt+Enter on a problem offers
+them: *Silence var-let on this line*, *Turn off var-let for this project* and *Turn off var-let in every project*.
+The rules of ned's HTML, CSS, SQL, JavaScript and JSON checks are set the same way (`html-link`, `css-property` …;
+`ned --lint --rules` lists them all). nedls gives each problem its rule as the diagnostic's `code`.
 
 It reads the project's paths with `nim dump` once (`--no-config`: not, since that reads `config.nims`); ned's own
 263 files take under 2 seconds — 7 with `--severity:hint`, since only then does it look for the hints (*can be a
@@ -589,13 +594,13 @@ Nim, the Nim panel.
 `~/.local/nimony` — or brings it up to date there — and builds it one part at a time, at a low priority, with the C
 compiler two at a time: Nimony's own `hastur build all` starts a dozen compilers at once, and on a tablet Android
 closed Termux (ned and the terminal with it) for want of memory. It takes several minutes; the status bar shows the
-step (*building nimony 4 of 10: nimony*), and the Output panel what it said at the end. With less than about 1.5 GB
+step (*building nimony 4 of 12: nimony*), and the Output panel what it said at the end. With less than about 1.5 GB
 of free memory it asks first. Last, the new nimony checks a two-line program: one that does not work is passed
 over, never used half built. It needs git and a Nim 2 (in Termux: `pkg install git nim`). ned looks for nimony on
 PATH and then in `~/.local/nimony/bin`, `~/nimony/bin` and `~/src/nimony/bin`, so nothing has to be added to PATH. By
 hand, on a machine with memory to spare: `git clone https://github.com/nim-lang/nimony && cd nimony && nim c -r
 src/hastur/hastur build all`; on a phone or tablet, one part at a time (`./bin/hastur build nifler`, then `nimony`,
-`lengc`, `niflink`, `nifmake`, `pnak`, `nifler2`).
+`lengc`, `niflink`, `nifmake`, `pnak`, `arkham`, `nifasm`, `nifler2`).
 
 **What changes between the two.** With Nim 2, `nim check` checks the file and Alt+R/F5 run it with `nim`; the
 engine reads Nim 2's standard library. With Nim 3, nimony does both and the engine reads Nimony's library; the

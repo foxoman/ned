@@ -81,6 +81,8 @@ var wkWebServed: seq[string]       # (the engine worker: the languages the edito
 
 var nedSettingsSchemaMemo, nedLintSchemaMemo: JSchema
 
+proc nedLintSchema(): JSchema
+
 proc nedSettingsSchema(): JSchema =
   ## ned's settings (config.json, a project's .ned/settings.json): every setting, what it takes, what it does —
   ## each by its whole name ("nim.engineHints") or in its section's object ("nim": {"engineHints": …})
@@ -102,6 +104,7 @@ proc nedSettingsSchema(): JSchema =
                         of JArray: "array"
                         of JObject: "object"
                         else: "")
+    if d.key == "lint.rules": s.props = nedLintSchema().props["rules"].props
     result.props[d.key] = s
     let dot = d.key.find('.')
     if dot > 0 and d.key[0 ..< dot] in SettingSections:
@@ -756,3 +759,12 @@ proc webChecksApply(b: Buffer, found: seq[Diag]) =
   elif b.path in diagsWeb:
     diagsWeb.del b.path
     needRender = true
+
+proc lintRecheck() =
+  ## the rules of ned's own checks changed (lint.rules, .ned/lint.json): the open files' problems by the new ones — what
+  ## the web engines found is sorted again at once, the Nim engine's checks run again
+  for b in bufs:
+    b.lastChange = -1
+    if b.id in webLast and webLast[b.id][0] == b.changeId: webChecksApply(b, webLast[b.id][1])
+  typoAt.clear()
+  needRender = true

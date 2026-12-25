@@ -24,7 +24,7 @@ Made by **Sultan Al Isaiee** ([@foxoman](https://github.com/foxoman)) — [www.f
 
 ## Contents
 
-- [What's new in 6.59](#whats-new-in-659) · [6.58.1](CHANGELOG.md#whats-new-in-6581) · [6.58](CHANGELOG.md#whats-new-in-658) · [6.57](CHANGELOG.md#whats-new-in-657) · [6.56.1](CHANGELOG.md#whats-new-in-6561) · [6.56](CHANGELOG.md#whats-new-in-656) · [6.55](CHANGELOG.md#whats-new-in-655) · [6.54](CHANGELOG.md#whats-new-in-654) · [6.53](CHANGELOG.md#whats-new-in-653) · [6.52.1](CHANGELOG.md#whats-new-in-6521) · [6.52](CHANGELOG.md#whats-new-in-652) · [6.51](CHANGELOG.md#whats-new-in-651) · [6.50](CHANGELOG.md#whats-new-in-650) · [6.49](CHANGELOG.md#whats-new-in-649) · [6.48](CHANGELOG.md#whats-new-in-648) · [6.47.1](CHANGELOG.md#whats-new-in-6471) · [6.47](CHANGELOG.md#whats-new-in-647) · [6.46](CHANGELOG.md#whats-new-in-646) · [6.45](CHANGELOG.md#whats-new-in-645) · [6.44](CHANGELOG.md#whats-new-in-644) · [6.43.1](CHANGELOG.md#whats-new-in-6431) · [6.43](CHANGELOG.md#whats-new-in-643) · [6.42.1](CHANGELOG.md#whats-new-in-6421) · [6.42](CHANGELOG.md#whats-new-in-642) · [6.41.1](CHANGELOG.md#whats-new-in-6411) · [6.41](CHANGELOG.md#whats-new-in-641) · [6.40](CHANGELOG.md#whats-new-in-640) · [6.39](CHANGELOG.md#whats-new-in-639) · [6.38](CHANGELOG.md#whats-new-in-638) · [6.37](CHANGELOG.md#whats-new-in-637) · [6.36](CHANGELOG.md#whats-new-in-636) · [6.35](CHANGELOG.md#whats-new-in-635) · [6.34](CHANGELOG.md#whats-new-in-634) · [6.33](CHANGELOG.md#whats-new-in-633) · [6.32](CHANGELOG.md#whats-new-in-632) · [older releases](CHANGELOG.md)
+- [What's new in 6.60](#whats-new-in-660) · [6.59](CHANGELOG.md#whats-new-in-659) · [6.58.1](CHANGELOG.md#whats-new-in-6581) · [6.58](CHANGELOG.md#whats-new-in-658) · [6.57](CHANGELOG.md#whats-new-in-657) · [6.56.1](CHANGELOG.md#whats-new-in-6561) · [6.56](CHANGELOG.md#whats-new-in-656) · [6.55](CHANGELOG.md#whats-new-in-655) · [6.54](CHANGELOG.md#whats-new-in-654) · [6.53](CHANGELOG.md#whats-new-in-653) · [6.52.1](CHANGELOG.md#whats-new-in-6521) · [6.52](CHANGELOG.md#whats-new-in-652) · [6.51](CHANGELOG.md#whats-new-in-651) · [6.50](CHANGELOG.md#whats-new-in-650) · [6.49](CHANGELOG.md#whats-new-in-649) · [6.48](CHANGELOG.md#whats-new-in-648) · [6.47.1](CHANGELOG.md#whats-new-in-6471) · [6.47](CHANGELOG.md#whats-new-in-647) · [6.46](CHANGELOG.md#whats-new-in-646) · [6.45](CHANGELOG.md#whats-new-in-645) · [6.44](CHANGELOG.md#whats-new-in-644) · [6.43.1](CHANGELOG.md#whats-new-in-6431) · [6.43](CHANGELOG.md#whats-new-in-643) · [6.42.1](CHANGELOG.md#whats-new-in-6421) · [6.42](CHANGELOG.md#whats-new-in-642) · [6.41.1](CHANGELOG.md#whats-new-in-6411) · [6.41](CHANGELOG.md#whats-new-in-641) · [6.40](CHANGELOG.md#whats-new-in-640) · [6.39](CHANGELOG.md#whats-new-in-639) · [6.38](CHANGELOG.md#whats-new-in-638) · [6.37](CHANGELOG.md#whats-new-in-637) · [6.36](CHANGELOG.md#whats-new-in-636) · [6.35](CHANGELOG.md#whats-new-in-635) · [6.34](CHANGELOG.md#whats-new-in-634) · [6.33](CHANGELOG.md#whats-new-in-633) · [6.32](CHANGELOG.md#whats-new-in-632) · [older releases](CHANGELOG.md)
 - [Features](#features)
 - [Installing](#installing)
 - [First steps](#first-steps)
@@ -33,14 +33,22 @@ Made by **Sultan Al Isaiee** ([@foxoman](https://github.com/foxoman)) — [www.f
 
 ---
 
-## What's new in 6.59
+## What's new in 6.60
 
-**Plugins hear clicks** ([#15](https://github.com/foxoman/ned/issues/15), from ljoeckel). `onClick` calls a plugin
-when the text of a tab is clicked or tapped, with the line and column, the button, whether it was a double or triple
-click, and the keys held. ned does what the click does first — the cursor goes there — and does not wait for the
-plugin, so clicks stay quick. For a tab of your own whose lines are things to act on: a table from a database, a
-list of results, a to-do list. The cookbook's scratch pad now ticks a `- [ ]` box you click:
-[Events](docs/plugins/README.md#events), [`onClick`](docs/plugins/api.md#onclick).
+**Turn off a check you do not want, in any file** ([#16](https://github.com/foxoman/ned/issues/16), from
+denise-amiga). Alt+Enter on one of ned's own problems in an HTML, CSS, JavaScript, SQL or JSON file now offers what a
+Nim file had: *Turn off html-link for this project* (`.ned/lint.json`) — and, in every file, *Turn off html-link in
+every project*, which writes the new setting `lint.rules`. A project's own `.ned/lint.json` goes before your setting.
+The open files follow at once, also when you edit and save `.ned/lint.json` yourself.
+[A warning you do not want](docs/guide/troubleshooting.md#a-warning-you-do-not-want).
+
+**Fewer warnings about links in an HTML page.** *no … beside this page* is no longer said of a page whose links belong
+to a site (a `<base href="https://…">` or `<base href="/">`), of a browser's saved copy of a page (*saved from url*),
+or of an `<a>` link without a file extension, such as `6/input` — a server's address, not a file. A `<base>` that is
+a folder is followed.
+
+**Fixed:** *Nim 3: install or update nimony* stopped at its last step with today's nimony, which needs two more of its
+tools (arkham and nifasm) built first; and the status bar shows each step as it begins, not only after a key.
 
 ## Features
 
@@ -211,7 +219,7 @@ ned
 ```
 
 or, from the project folder: `nimble termux` (ned, with `nedfmt` and `nedls` beside it) — or a ready-made package,
-`pkg install ./ned_6.59.0_aarch64.deb` (ned, nedls, nedfmt; the example plugins in `$PREFIX/share/ned/plugins`):
+`pkg install ./ned_6.60.0_aarch64.deb` (ned, nedls, nedfmt; the example plugins in `$PREFIX/share/ned/plugins`):
 `nimble termuxdeb` makes it on a Linux machine (with zig).
 
 The Nim IDE features need nothing more: the engine is built in, and `nim check` does the rest.

@@ -161,6 +161,22 @@ suite "HTML":
     check rs[1][3] == "./js/app.js"
     check rs[2][3] == "pics/a%20b.png" and rs[2][0] == 2
 
+  test "links that are no files: a server's addresses, a page with a base elsewhere, a browser's copy (#16)":
+    proc links(ls: varargs[string]): seq[string] = htmlLocalRefs(ls).mapIt(it[3])
+      ## the paths of the links of a page of these lines
+    check links("<a href=\"6/input\">i</a> <a href=\"docs/\">d</a> <map><area href=\"up/7\"></map>").len == 0
+    check links("<a href=\"notes.html\">n</a> <img src=\"face\" alt=\"\"> <script src=\"js/app\"></script>") ==
+      @["notes.html", "face", "js/app"]
+    let page = "<a href=\"gone.html\">g</a><img src=\"a.png\" alt=\"\">"
+    check links(page) == @["gone.html", "a.png"]
+    for base in ["https://example.org/2026/", "//cdn.example.org/", "/", "/app/", "file:///srv/x/", "{{ root }}"]:
+      check links("<base href=\"" & base & "\">", page).len == 0
+    check links("<base href=\"site/index.html\">", page) == @["site/gone.html", "site/a.png"]
+    check links("<base href=\"site/\"><base href=\"/\">", page) == @["site/gone.html", "site/a.png"]     # (the first counts)
+    check links("<base target=\"_blank\">", page) == @["gone.html", "a.png"]
+    check links("<!DOCTYPE html>", "<!-- saved from url=(0030)https://example.org/2026/ -->", page).len == 0
+    check links("<!-- saved from url=(0014)about:internet -->", page) == @["gone.html", "a.png"]     # (local help)
+
 suite "SQL":
   let schema = block:
     var sc: SqlSchema

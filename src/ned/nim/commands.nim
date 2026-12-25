@@ -138,9 +138,10 @@ proc runNimble(args: string) =
     return
   runCommand("nimble " & args, nimbleDir())
 
-const NimonyTools = ["nifler", "nimony", "lengc", "niflink", "nifmake", "pnak", "nifler2"]
+const NimonyTools = ["nifler", "nimony", "lengc", "niflink", "nifmake", "pnak", "arkham", "nifasm", "nifler2"]
   ## what `hastur build` makes for Nim 3, one at a time (`nimony` is nimsem, nimony and shoggoth; nifler2 last: nimony
-  ## builds it) — not `hastur build all`, which starts a dozen compilers at once
+  ## builds it, through arkham and nifasm since December 2026) — not `hastur build all`, which starts a dozen
+  ## compilers at once. The weekly workflow builds nimony by this list: it says when nimony wants another tool
 
 proc nimonyInstallScript(dir: string): string =
   ## the shell script *Nim 3: install or update nimony* runs: the checkout cloned or brought up to date, then each tool

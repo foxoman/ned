@@ -7,6 +7,8 @@
 #  formats. A document in another language gets these answers (or none), never the Nim engine's.
 # ════════════════════════════════════════════════════════════════════════════
 
+const LsCmdRuleOff = "nedls.lintRuleOff"      # the command "Turn off … for this project" is, in every language (lsRuleOff)
+
 type LxLang = enum lxNim, lxC, lxWeb, lxOther
 
 var lxCheckedAt: Table[int, int]        # buffer id → the change ned's own checks last looked at
@@ -560,6 +562,16 @@ proc lxCodeActions(d: LsDoc, params: JsonNode): JsonNode =
                     "diagnostics": [{"range": lsRangeIn(b.lines, dg.line, max(0, sc), el, max(0, ec)),
                                      "severity": clamp(dg.sev, 1, 4), "message": dg.msg}],
                     "edit": {"changes": {d.uri: es}}}
+  if lxLangOf(d) == lxWeb and b.path.len > 0:
+    # (a rule off for the project: a command nedls carries out, as for a Nim file)
+    var rules: seq[string]
+    for dg in diagsFor(b.path):
+      if dg.src != "ned" or dg.line > e.line or max(dg.line, dg.eline) < a.line: continue
+      if dg.rule in rules or not nedRuleKnown(dg.rule): continue
+      rules.add dg.rule
+      let title = "Turn off " & dg.rule & " for this project"
+      result.add %*{"title": title, "kind": "quickfix",
+                    "command": {"title": title, "command": LsCmdRuleOff, "arguments": [b.path, dg.rule]}}
   if lxLangOf(d) != lxC or not cEngineOn(b) or a.line >= b.lines.len: return
   # ned's engine at the start of the range: the #include an unknown name needs, a switch's missing cases, the
   # selection in a variable (the name ned gives it), an if/else inverted

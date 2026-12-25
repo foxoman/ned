@@ -1222,10 +1222,15 @@ twice(3)
 '''
 
 def qf_fix(line, col, pick, wait=8):
-    # Alt+Enter on a line, pick the fix whose title has `pick`, save; the file's text
+    # Alt+Enter on a line, pick the fix whose title has `pick`, save; the file's text. The list is opened again while
+    # the compiler's answer about the last save is not there yet: a busy machine takes a while
     keys('Escape'); keys('C-g'); text('%d:%d' % (line, col)); keys('Enter'); time.sleep(0.3)
-    keys('M-Enter'); ok = wait_for(re.escape(pick), wait)
-    if not ok: return None, screen()
+    for _ in range(5):
+        keys('M-Enter'); ok = wait_for(re.escape(pick), wait)
+        if ok: break
+        sc = screen()
+        keys('Escape'); time.sleep(1)
+    if not ok: return None, sc
     text(pick); time.sleep(0.4); keys('Enter'); time.sleep(0.6); keys('C-s'); time.sleep(0.8)
     return ftext('a.nim'), screen()
 
@@ -5786,7 +5791,7 @@ def t_610_lint_rules():
     check('610 … # ned: ignore[var-let] added', '  var cap = 3  # ned: ignore[var-let]' in ftext('src/r.nim'), ftext('src/r.nim'))
     keys('C-g'); text('1:26'); keys('Enter', 'M-Enter'); time.sleep(0.6)
     ok = wait_for(r'Turn off unused-param for this project', 4)
-    text('Turn off'); wait_for(r'› Turn off', 3); time.sleep(0.4); keys('Enter')
+    text('Turn off unused-param for'); wait_for(r'› Turn off unused-param for', 3); time.sleep(0.4); keys('Enter')
     for _ in range(20):
         if os.path.exists(W + '/.ned/lint.json'): break
         time.sleep(0.2)
@@ -5985,7 +5990,15 @@ def t_611_terminal_scroll():
     # screen afterwards is exactly what a full redraw draws, scrolling down, up, by the wheel and by the cursor
     setup({"nim.nimsuggest": False, "editor.autoHover": False})
     shutil.copy(FIX + '/showcase.nim', W + '/src/showcase.nim')
-    start('src/showcase.nim', w=130, h=40); time.sleep(2)
+    # (no language server for the C, HTML … in its strings: a server's "ready" goes away by itself, between the two
+    # looks at the screen; and the checks of the file done first)
+    start('src/showcase.nim', w=130, h=40, path=no_web_servers('clangd')); time.sleep(2)
+    was = None
+    for _ in range(15):
+        now = tm('capture-pane', '-t', 'f', '-e', '-p').stdout
+        if now == was: break
+        was = now
+        time.sleep(1)
     def cells(cap):
         """each row as (character, its colour unless it is a space, background, attributes): what one sees"""
         rows = []
@@ -13785,6 +13798,98 @@ def t_659_plugin_click():
     check('659 a drag is not a click', 'row 2 col 0 left x1: beta 2' in screen() and 'row 1 col' not in screen(), screen()[-300:])
     sh('rm -rf ' + d)
 
+COPY660 = ('<!DOCTYPE html>\n<html lang="en">\n<head><title>copy</title></head>\n<body>\n<a href="6/input">i</a>\n'
+           '<a href="gone.html">g</a>\n<p id="a"></p><p id="a"></p>\n</body>\n</html>\n')
+
+def t_660_lint_rules_everywhere():
+    # a rule of ned's own checks turned off from a page, a style sheet or JSON too (#16): for the project
+    # (.ned/lint.json) or in every project (lint.rules in the settings), which a project's own file goes before
+    def cfg():
+        # the settings file's lint.rules
+        s = open(CFG + '/ned/config.json').read()
+        m = re.search(r'"lint\.rules":\s*(\{[^}]*\})', s)
+        return json.loads(m.group(1)) if m else {}
+    def until(f, t=8):
+        # f() true within t seconds?
+        end = time.time() + t
+        while time.time() < end:
+            if f(): return True
+            time.sleep(0.2)
+        return f()
+    setup({"nim.nimsuggest": False})
+    lj = W + '/.ned/lint.json'
+    open(W + '/copy.html', 'w').write(COPY660)
+    open(W + '/s660.css', 'w').write('a { colr: red; }\nb { color: red; }\n')
+    open(W + '/d660.json', 'w').write('{"a": 1,\n "a": 2}\n')
+    start('copy.html', w=130, h=34, path=no_web_servers())
+    check('660 html: a missing page is named; an address without an extension is not',
+          wait_for(r'no gone\.html beside this page', 10) and 'no 6/input' not in screen(), screen())
+    keys('C-g'); wait_for('Go to line', 5); text('6:4'); keys('Enter'); wait_for('Ln 6, Col 4', 5)
+    keys('M-Enter')
+    ok = wait_for(r'Turn off html-link in every project', 6); s = screen()
+    check('660 html: Alt+Enter offers the rule off for the project and in every project, no comment to put in the page',
+          ok and 'Turn off html-link for this project' in s and 'Silence' not in s, s)
+    text('every project'); wait_for(r'› every project', 4); time.sleep(0.4); keys('Enter')
+    check('660 … in every project: the problem is gone at once, another stays',
+          until(lambda: 'beside this page' not in screen()) and wait_for("the id 'a' is used before", 5), screen())
+    check('660 … lint.rules in the settings', until(lambda: cfg() == {"html-link": "off"}), str(cfg()))
+    check('660 … nothing written in the project', not os.path.exists(lj), '')
+    # a project's file goes before it, and a rule it sets on stays on — said when it is turned off everywhere again
+    os.makedirs(W + '/.ned', exist_ok=True)
+    open(lj, 'w').write('{"rules": {"html-link": "warning"}}\n')
+    palette('Open file'); text('.ned/lint.json'); wait_for(r'lint\.json', 5); time.sleep(0.4); keys('Enter')
+    wait_for(r'"html-link": "warning"', 6); keys('C-End'); text(' '); keys('C-s'); wait_for('Saved', 6)
+    palette('Open file'); text('copy.html'); time.sleep(0.6); keys('Enter')
+    check("660 the project's .ned/lint.json goes before lint.rules, as soon as it is saved",
+          wait_for(r'no gone\.html beside this page', 8), screen())
+    r = subprocess.run([BIN, '--lint', 'copy.html'], capture_output=True, text=True, cwd=W,
+                       env=dict(os.environ, XDG_CONFIG_HOME=CFG, XDG_STATE_HOME=STATE))
+    check('660 ned --lint: the same', 'no gone.html beside this page [html-link]' in r.stdout, r.stdout + r.stderr)
+    os.remove(lj)
+    r = subprocess.run([BIN, '--lint', 'copy.html'], capture_output=True, text=True, cwd=W,
+                       env=dict(os.environ, XDG_CONFIG_HOME=CFG, XDG_STATE_HOME=STATE))
+    check('660 ned --lint: without it, lint.rules', 'html-link' not in r.stdout and 'html-id' in r.stdout, r.stdout + r.stderr)
+    # a style sheet's, for the project
+    palette('Open file'); text('s660.css'); time.sleep(0.6); keys('Enter')
+    wait_for(r"unknown property 'colr'", 8)
+    keys('C-g'); wait_for('Go to line', 5); text('1:6'); keys('Enter'); wait_for('Ln 1, Col 6', 5); keys('M-Enter')
+    ok = wait_for(r'Turn off css-property for this project', 6)
+    text('for this project'); wait_for(r'› for this project', 4); time.sleep(0.4); keys('Enter')
+    check('660 css: turned off for the project', ok and until(lambda: os.path.exists(lj)) and
+          json.load(open(lj)) == {"rules": {"css-property": "off"}}, screen())
+    check('660 … gone at once', until(lambda: "unknown property" not in screen()), screen())
+    palette('Open file'); text('d660.json'); time.sleep(0.6); keys('Enter')
+    wait_for(r'is here twice', 8)
+    keys('C-g'); wait_for('Go to line', 5); text('2:3'); keys('Enter'); wait_for('Ln 2, Col 3', 5); keys('M-Enter')
+    check('660 json: offered too', wait_for(r'Turn off json-duplicate-key in every project', 6), screen())
+    keys('Escape')
+
+def t_660_nimony_install():
+    # Nim 3: install or update nimony — the parts it builds, in order (nimony builds nifler2 through arkham and nifasm),
+    # and the step in the status bar as each begins, without a key pressed; git and hastur are stand-ins
+    setup({"nim.nimsuggest": False})
+    home, tools, log = W + '/home', W + '/tools', W + '/built.txt'
+    os.makedirs(home); os.makedirs(tools)
+    def script(name, text):
+        # an executable shell script in the tools folder
+        open(tools + '/' + name, 'w').write('#!/bin/sh\n' + text)
+        os.chmod(tools + '/' + name, 0o755)
+    script('git', 'case "$*" in clone*nimony*) for d; do :; done; mkdir -p "$d/.git" "$d/bin";;\n'
+                  '*submodule*) ;; *) exec %s "$@";; esac\n' % shutil.which('git'))
+    script('hastur', 'echo "$2" >> %s\nsleep 1\n'
+                     'if [ "$2" = nimony ]; then printf "#!/bin/sh\\nexit 0\\n" > bin/nimony; chmod +x bin/nimony; fi\n' % log)
+    script('nim', 'case "$*" in *hastur.nim) cp %s/hastur bin/hastur;; *) exec %s "$@";; esac\n' % (tools, shutil.which('nim')))
+    start('src/demo.nim', w=150, h=34, path=tools + ':' + os.environ['PATH'], env_extra='HOME=' + home)
+    wait_for('Nim 2', 20)
+    palette('install or update nimony')
+    if wait_for(r'needs about 1\.5 GB of free memory', 2): text('b')
+    ok = wait_for(r'building nimony 9 of 12: arkham', 40)
+    check('660 nimony: the step in the status bar follows by itself', ok, screen())
+    check('660 nimony: built and found', wait_for('nimony is ready', 40), screen())
+    check('660 nimony: its parts one at a time, nifler2 after arkham and nifasm',
+          open(log).read().split() == ['nifler', 'nimony', 'lengc', 'niflink', 'nifmake', 'pnak', 'arkham', 'nifasm',
+                                       'nifler2'], open(log).read())
+
 def t_658_shift_escape():
     # ned asks the terminal for Shift+click (CSI > 1 s — xterm and Ghostty then send it to ned rather than selecting
     # themselves) while its mouse is on, and gives it back (CSI > 0 s) when it leaves
@@ -13847,4 +13952,5 @@ tests = [t_edit_save_undo, t_find_replace, t_multicursor, t_project_search, t_te
          t_654_ide_restart, t_654_ide_edit, t_654_agent_review, t_654_worktree_mine, t_655_i18n,
          t_656_built_in_languages, t_6561_names_and_narrow, t_657_minimap_cursor, t_657_server_installed_later, t_657_terminal_gutter_click,
          t_658_mouse_units, t_658_extend_and_menus, t_658_edge_scroll, t_658_terminal_primary, t_658_fields,
-         t_658_shift_escape, t_6581_extend_click, t_659_plugin_click]
+         t_658_shift_escape, t_6581_extend_click, t_659_plugin_click, t_660_lint_rules_everywhere,
+         t_660_nimony_install]

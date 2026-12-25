@@ -69,6 +69,7 @@ proc webRename(b: Buffer, p: Pos, newName: string): bool
 proc webJsAt(b: Buffer, p: Pos): bool
 proc webChecksPump(b: Buffer)
 proc webDiagsOf(b: Buffer): seq[Diag]
+proc lintRecheck()
 proc embHover(b: Buffer, p: Pos, auto: bool): bool
 proc embPump(b: Buffer)
 proc embClose(b: Buffer)

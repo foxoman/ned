@@ -10,7 +10,6 @@
 # ════════════════════════════════════════════════════════════════════════════
 
 const
-  LsCmdRuleOff = "nedls.lintRuleOff"
   LsCmdAiFix = "nedls.aiFix"
   LsAiFixTitle = "Fix with AI (checked with nim check)"
   LsActionKinds = ["quickfix", "refactor.extract", "refactor.inline", "refactor.rewrite", "source.organizeImports",
@@ -366,13 +365,10 @@ proc lsRuleOff(args: JsonNode) =
   if args == nil or args.kind != JArray or args.len < 2: lsRaise(ErrInvalidParams, "nedls.lintRuleOff: path, rule")
   let path = args[0].getStr
   let rule = args[1].getStr
-  var known = false
-  for (r, _, _) in NedRules:
-    if r == rule: known = true
-  if not known: lsRaise(ErrInvalidParams, "nedls.lintRuleOff: no rule " & rule)
+  if not nedRuleKnown(rule): lsRaise(ErrInvalidParams, "nedls.lintRuleOff: no rule " & rule)
   if lsDocByPath(path) == nil: lsRaise(ErrInvalidParams, "nedls.lintRuleOff: " & path & " is not open")
   lintRuleOffAct(path, rule)()
-  typoAt.clear()
+  lxCheckedAt.clear()                                  # (the pages, style sheets … after a pause, as when typing)
   for _, d in lsDocs:
     if lsEngineOn(d) and (d.b.dirty or engineChecksOnOpen(d.b)):
       try: lsEngineChecks(d)

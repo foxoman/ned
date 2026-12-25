@@ -58,4 +58,5 @@ programs (`nim.toolchain`, `lsp`, `run` …) take effect only in a folder you tr
 
 Setting groups: Appearance (`theme`, `ui.*`), Editor (`editor.*`), Zen (`zen.*`), Vim (`vim.*`), Files
 (`files.*`), Search (`search.*`), Terminal (`terminal.*`), Git (`git.*`), Nim (`nim.*`, including every
-nimlangserver option), C (`c.*`), AI (`ai.*`), Languages (`lsp`, `formatters`, `run`, `snippets`, `web.engine`) and `keys`.
+nimlangserver option), C (`c.*`), AI (`ai.*`), Languages (`lsp`, `formatters`, `run`, `snippets`, `web.engine`,
+`lint.rules`) and `keys`.
