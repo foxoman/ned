@@ -91,6 +91,26 @@ def run(factory, tag):
         run_("Insert a character by its code point…")
         check(tag + "by its code point: " + typed + " → " + want, h.lines == ["[" + want + "]"], (h.lines, h.messages[-1:]))
     check(tag + "… its name said", h.messages[-1] == "U+0041  latin capital letter a", h.messages[-1:])
+    # … and among the ones used last: also one that is not in the table, or only named there (ASCII)
+    for typed in ["U+04FE", "U+0301", "U+202E"]:
+        h.answers["ask"] = typed
+        run_("Insert a character by its code point…")
+    h.answers["pick"] = 0
+    h.lines = [""]
+    h.cursor = pos(0, 0)
+    run_("Insert a character…")
+    a = h.asked[-1][1]
+    check(tag + "… then among the ones used last, in the table or not: by what it is, an invisible one as ⬚, a mark " +
+          "on a dotted circle", a["items"][:5] == ["⬚  (general punctuation)", "◌\u0301  (a combining mark (it goes " +
+          "with the character before it))", "Ӿ  (a Cyrillic letter)", "A  latin capital letter a",
+          "α  greek small letter alpha"] and a["details"][2] == "U+04FE · used lately", (a["items"][:6], a["details"][:6]))
+    check(tag + "… and chosen there, inserted again", h.lines == ["\u202e"], h.lines)
+    h.answers["pick"] = 2
+    h.lines = [""]
+    h.cursor = pos(0, 0)
+    run_("Insert a character…")
+    check(tag + "… each by its own line", h.lines == ["Ӿ"] and h.cursor == pos(0, 2), (h.lines, h.cursor))
+    h.lines = ["[A]"]
     h.answers["ask"] = "D800"
     run_("Insert a character by its code point…")
     check(tag + "… not a code point (a surrogate): said, nothing inserted", "Not a code point: D800" in h.messages[-1] and

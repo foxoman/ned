@@ -2,7 +2,8 @@
 ##
 ##   Insert a character…   (Ctrl+Alt+U)   a list of about 850 characters, each with its name — type a few letters of
 ##                         it ("arrow", "alpha", "euro", "check", "nf-fa-git") and Enter puts it at the cursor (over
-##                         the selection, when there is one); the ones you used last are at the top
+##                         the selection, when there is one); the ones you used last are at the top, those put in by
+##                         their code point too
 ##   Insert a character by its code point…   U+2192, 2192, &#8594; or &#x2192;
 ##   Character under the cursor: name and code point   in the status line: U+XXXX, its name, its UTF-8 bytes
 ##                         (an emoji with its variation selector or skin tone: each code point of it)
@@ -1158,19 +1159,35 @@ proc describe(line: string, col: int): string =
   result = shown & codes.join(" ") & "  " & names.join(", ") & "  ·  UTF-8: " & hexBytes(line[i ..< e])
   if cps.len == 1: result.add "  ·  decimal " & $cp
 
+func unseen(cp: int): bool =
+  ## a control character, a space or a mark that only acts on the text around it (a direction, a joiner)
+  cp < 0x20 or cp in 0x7F .. 0x9F or cp in 0x2000 .. 0x200F or cp in 0x2028 .. 0x202F or cp in 0x205F .. 0x206F or
+    cp in 0xFFF0 .. 0xFFFB or cp in 0xE0000 .. 0xE00FF
+
 func shown(c: Ch): string =
-  ## what the list shows for a character: itself — or, for one that cannot be seen, a dotted square
-  if c.group == "spaces and invisible" or c.cp < 0x20: "⬚" else: utf8Of(c.cp)
+  ## what the list shows for a character: itself — or, for one that cannot be seen, a dotted square; a mark that goes
+  ## with the character before it on a dotted circle
+  if c.group == "spaces and invisible" or unseen(c.cp): "⬚"
+  elif continues(c.cp) and c.cp notin 0x1F3FB .. 0x1F3FF: "◌" & utf8Of(c.cp)
+  else: utf8Of(c.cp)
 
 func label(c: Ch): string =
   ## a character's line in the list: the character itself, its name, and its everyday name after a dash when it has one
   shown(c) & "  " & c.name & (if c.alias.len > 0: " — " & c.alias else: "")
 
+proc entryOf(cp: int): Ch =
+  ## a code point's entry in the table — or, for one that is not there, one made of what nameOf says it is
+  for c in chars:
+    if c.cp == cp: return c
+  Ch(cp: cp, name: nameOf(cp))
+
 proc recents(): seq[int] =
-  ## the code points used last, newest first, read from recent.txt in the plugin's data folder (a word that is not hex
-  ## is skipped)
+  ## the code points used last, newest first, read from recent.txt in the plugin's data folder (a word that is no code
+  ## point in hex is skipped)
   for x in readData("recent.txt").splitWhitespace:
-    try: result.add parseHexInt(x)
+    try:
+      let cp = parseHexInt(x)
+      if cp in 0 .. 0x10FFFF and cp notin 0xD800 .. 0xDFFF: result.add cp
     except ValueError: discard
 
 proc used(cp: int) =
@@ -1194,31 +1211,28 @@ proc put(b: Buf, cp: int) =
   used(cp)
 
 proc insertChar() =
-  ## Insert a character… — lists the table's characters (the recently used ones first, then the table's order) in a
+  ## Insert a character… — lists the characters used last, whatever they are, then the table's in its order, in a
   ## picker that filters by name, and puts the one chosen at the cursor
   let b = current()
   if not b.valid:
     message("Open a file first")
     return
   load()
-  var order: seq[int]                   # (indexes into chars: the recent ones first, then the table's order)
+  var order: seq[int]                   # (each line's code point)
   var items, details: seq[string]
   let keep = setting("recent", 8)
   if keep > 0:
     for cp in recents():
-      for i, c in chars:
-        if c.cp == cp and c.group != "-":
-          order.add i
-          items.add label(c)
-          details.add uplus(c.cp) & " · used lately"
-          break
-  for i, c in chars:
+      order.add cp
+      items.add label(entryOf(cp))
+      details.add uplus(cp) & " · used lately"
+  for c in chars:
     if c.group == "-": continue
-    order.add i
+    order.add c.cp
     items.add label(c)
     details.add uplus(c.cp) & " · " & c.group
   let k = pick("Insert a character — type part of its name", items, details)
-  if k >= 0: put(b, chars[order[k]].cp)
+  if k >= 0: put(b, order[k])
 
 func parseCodePoint(s: string): int =
   ## U+2192, u2192, 0x2192, 2192, &#8594;, &#x2192; → the code point (-1: not one)
