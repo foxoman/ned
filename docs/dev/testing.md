@@ -412,6 +412,10 @@ nonsense and 70 KB of headers turned away, and the guard gone when its standard 
 runs ned's terminal with cmd.exe and Windows PowerShell (and pwsh), ned's screen read back through `pyte`, and
 checks that each marks its commands.
 
+Each job installs Nim with [`.github/ci/install_nim.sh`](../../.github/ci/install_nim.sh) — `stable`, `2.4.x` or
+`2.2.4` —, from Nim's own builds of its releases on GitHub (nim-lang/nightlies): nim-lang.org is not needed, and when it
+is down the jobs still run.
+
 [`.github/workflows/build.yml`](../../.github/workflows/build.yml) builds ned, nedfmt and nedls for Linux (gcc,
 clang, and the oldest Nim supported), macOS, Linux arm64, Termux and Windows (WSL and native), runs the command-line
 checks, `pty_smoke.py`, the performance checks and `tnedls.py`, and packages the VS Code extension — to know that

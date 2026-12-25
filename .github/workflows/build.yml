@@ -28,10 +28,8 @@ jobs:
           - { name: macos-arm64,        os: macos-latest,     nim: stable, cc: clang, out: ned-macos-arm64, lto: -d:lto }
     steps:
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: ${{ matrix.nim }}
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh ${{ matrix.nim }}
       - name: Build
         run: |
           nim c -d:release --opt:speed -d:strip --hints:off ${{ matrix.lto }} --cc:${{ matrix.cc }} -o:${{ matrix.out }} src/ned.nim
@@ -90,10 +88,8 @@ jobs:
             flags: --cpu:amd64 --passC:"-arch x86_64" --passL:"-arch x86_64"
     steps:
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh stable
       - name: Build
         run: |
           ${{ matrix.setup }}
@@ -111,10 +107,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh stable
       - name: Build with zig, and the Termux package
         run: |
           python3 -m pip install --break-system-packages --target "$RUNNER_TEMP/zig" ziglang==0.17.0
@@ -137,11 +131,9 @@ jobs:
       - uses: Vampire/setup-wsl@v7
         with:
           distribution: Ubuntu-24.04
-          additional-packages: build-essential curl xz-utils python3 file
+          additional-packages: build-essential curl git xz-utils python3 file
       - name: Install Nim in WSL
-        run: |
-          curl -sSfL https://nim-lang.org/download/nim-2.2.4-linux_x64.tar.xz -o /tmp/nim.tar.xz
-          tar -xJf /tmp/nim.tar.xz -C "$HOME"
+        run: bash .github/ci/install_nim.sh 2.2.4 "$HOME/nim-2.2.4"
       - name: Build and check
         run: |
           export PATH="$HOME/nim-2.2.4/bin:$PATH"
@@ -165,10 +157,8 @@ jobs:
         shell: pwsh
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh stable
       - name: Build
         run: |
           nim c -d:release --opt:speed -d:strip --hints:off -o:ned-windows-x86_64.exe src/ned.nim

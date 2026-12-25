@@ -37,10 +37,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh stable
       - run: sudo apt-get update && sudo apt-get install -y tmux
       - name: Build with AddressSanitizer
         run: >
@@ -76,10 +74,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh stable
       - name: Fuzz
         env:
           ASAN_OPTIONS: detect_leaks=0
@@ -101,10 +97,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh stable
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -119,10 +113,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nim
+        run: bash .github/ci/install_nim.sh stable
       - run: sudo apt-get update && sudo apt-get install -y tmux
       - name: Build nimony from its main branch
         run: |
